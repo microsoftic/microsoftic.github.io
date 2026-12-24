@@ -24,7 +24,7 @@ export function parseCommand(input: string): Command {
   if (text === "human" || text === "human mode") return { kind: "mode", mode: "human" };
   const query = input.trim().replace(/^(find|search)\s+/i, "");
   if (/^(find|search)\s+\S/i.test(input.trim())) return { kind: "find", query };
-  const pages: Record<string, string> = { projects: "projects.html", lab: "lab.html", about: "about.html", home: "index.html" };
+  const pages: Record<string, string> = { projects: "projects.html", lab: "lab.html", universe: "lab.html", multiverse: "lab.html", about: "about.html", home: "index.html" };
   if (Object.hasOwn(pages, text)) return { kind: "page", path: pages[text] };
   return { kind: "help" };
 }
@@ -35,7 +35,7 @@ export function initializeGuide(actions: GuideActions): void {
   const form = document.getElementById("guide-form");
   const input = document.getElementById("guide-input");
   if (!(dialog instanceof HTMLDialogElement) || !messages || !(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement)) {
-    throw new Error("ATLAS guide markup is incomplete.");
+    throw new Error("Universe navigator markup is incomplete.");
   }
   const guideDialog = dialog;
   const log = messages;
@@ -95,7 +95,7 @@ export function initializeGuide(actions: GuideActions): void {
       link.textContent = `Open ${text.trim().toLowerCase()} ↗`;
       reply.append(link);
     } else {
-      message("I'm a local command guide, not an AI model. Try:\n• find wsl\n• theme midnight / porcelain / aurora\n• agent mode / human mode\n• projects / lab / about / home");
+      message("These are local shortcuts, not an AI model. Try:\n• find wsl\n• theme midnight / porcelain / aurora\n• agent mode / human mode\n• projects / multiverse / about / home");
     }
   }
   form.addEventListener("submit", event => { event.preventDefault(); run(commandInput.value); });

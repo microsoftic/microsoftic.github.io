@@ -8,7 +8,7 @@
   <title>{{title}} / Microsoftic</title>
   <link rel="canonical" href="https://microsoftic.github.io/{{path}}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Microsoftic">
+  <meta property="og:site_name" content="Microsoftic Universe">
   <meta property="og:title" content="{{title}} / Microsoftic">
   <meta property="og:description" content="{{description}}">
   <meta property="og:url" content="https://microsoftic.github.io/{{path}}">
@@ -16,12 +16,12 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Microsoftic folded copper and sage portal. More possibilities. Built around Microsoft. Independent tools for the Microsoft ecosystem.">
+  <meta property="og:image:alt" content="Microsoftic Universe four-horizon compass. More possibilities. Built around Microsoft. Independent tools for the Microsoft ecosystem.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{title}} / Microsoftic">
   <meta name="twitter:description" content="{{description}}">
   <meta name="twitter:image" content="https://microsoftic.github.io/brand/og.png">
-  <meta name="twitter:image:alt" content="Microsoftic: independent tools for the Microsoft ecosystem, with a folded copper and sage portal symbol.">
+  <meta name="twitter:image:alt" content="Microsoftic Universe: independent tools for the Microsoft ecosystem, with an original four-panel compass.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="brand/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" sizes="180x180">
@@ -32,12 +32,12 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Microsoftic home">
-      <img class="brand-mark" src="brand/mark.svg" alt="" width="32" height="32">microsoftic<span class="brand-suffix">/</span>
+      <img class="brand-mark" src="brand/mark.svg" alt="" width="36" height="36"><span class="brand-label">microsoftic<small>UNIVERSE</small></span>
     </a>
     <nav aria-label="Main navigation">
       <a href="index.html" data-nav="home">Overview</a>
       <a href="projects.html" data-nav="projects">Projects</a>
-      <a href="lab.html" data-nav="lab">The lab <span class="tiny-dot"></span></a>
+      <a href="lab.html" data-nav="lab">Multiverse <span class="tiny-dot"></span></a>
       <a href="about.html" data-nav="about">About</a>
     </nav>
     <div class="header-tools">
@@ -52,7 +52,8 @@
           <option value="aurora">◒ Aurora</option>
         </select>
       </label>
-      <button class="command-button" data-open-guide type="button" aria-label="Open ATLAS guide">⌘ <span>K</span></button>
+      <button class="motion-button" id="motion-toggle" type="button" aria-label="Pause animations" aria-pressed="false">Ⅱ</button>
+      <button class="command-button" data-open-guide type="button" aria-label="Open Universe navigator">⌘ <span>K</span></button>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -67,16 +68,16 @@
     <noscript><p class="notice">Live discovery, themes, and the 3D lab need JavaScript. You can still navigate these pages, read <a href="llms.txt">llms.txt</a>, or explore <a href="https://github.com/microsoftic">our GitHub repositories</a>.</p></noscript>
   </main>
   <footer class="site-footer">
-    <a class="brand footer-brand" href="./"><img class="brand-mark" src="brand/mark.svg" alt="" width="32" height="32">microsoftic<span class="brand-suffix">/</span></a>
-    <span>Independent ideas. Open possibilities.</span>
+    <a class="brand footer-brand" href="./"><img class="brand-mark" src="brand/mark.svg" alt="" width="36" height="36"><span class="brand-label">microsoftic<small>UNIVERSE</small></span></a>
+    <span>One universe. A multiverse of possibilities.</span>
     <div><a href="https://github.com/microsoftic">GitHub ↗</a><a href="llms.txt">For agents ↗</a><span>© <span id="year">2026</span> Microsoftic</span></div>
   </footer>
-  <button type="button" id="guide-launcher" data-open-guide aria-label="Open ATLAS guide"><span class="guide-orb" aria-hidden="true">✳</span><span>Ask ATLAS<small>YOUR LOCAL GUIDE</small></span><span aria-hidden="true">↗</span></button>
+  <button type="button" id="guide-launcher" data-open-guide aria-label="Open Universe navigator"><img src="brand/mark.svg" alt="" width="30" height="30"><span>Universe navigator<small>EXPLORE / FIND / PERSONALIZE</small></span><span aria-hidden="true">↗</span></button>
   <dialog id="guide" aria-labelledby="guide-title">
-    <div class="guide-header"><span class="guide-orb" aria-hidden="true">✳</span><div><h2 id="guide-title">ATLAS</h2><p>Local guide · not generative AI</p></div><button type="button" id="close-guide" aria-label="Close guide">×</button></div>
-    <div id="guide-messages" role="log" aria-live="polite"><p class="guide-reply">Welcome to the observatory. I can find projects, change your theme, and switch perspectives. Everything runs in your browser.</p></div>
-    <div class="guide-suggestions"><button type="button" data-command="projects">Explore projects</button><button type="button" data-command="theme aurora">Try Aurora</button><button type="button" data-command="help">What can you do?</button></div>
-    <form id="guide-form"><label class="sr-only" for="guide-input">Command for ATLAS</label><input id="guide-input" placeholder="Try “find wsl” or “agent mode”" autocomplete="off" maxlength="200"><button type="submit" aria-label="Send command">↗</button></form>
+    <div class="guide-header"><img src="brand/mark.svg" alt="" width="36" height="36"><div><h2 id="guide-title">Universe navigator</h2><p>Local shortcuts · not generative AI</p></div><button type="button" id="close-guide" aria-label="Close guide">×</button></div>
+    <div id="guide-messages" role="log" aria-live="polite"><p class="guide-reply">Welcome to Microsoftic Universe. Find a project, visit the Multiverse lab, or change your perspective. All commands stay in your browser.</p></div>
+    <div class="guide-suggestions"><button type="button" data-command="multiverse">Enter Multiverse</button><button type="button" data-command="theme aurora">Try Aurora</button><button type="button" data-command="help">Show shortcuts</button></div>
+    <form id="guide-form"><label class="sr-only" for="guide-input">Universe command</label><input id="guide-input" placeholder="Try “find wsl” or “multiverse”" autocomplete="off" maxlength="200"><button type="submit" aria-label="Send command">↗</button></form>
     <p class="guide-privacy">No model. No messages sent. Just useful shortcuts.</p>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>

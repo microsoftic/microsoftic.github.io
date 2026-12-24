@@ -4,7 +4,9 @@ import { readFile, access } from "node:fs/promises";
 import { filterProjects, projectsMarkdown } from "../dist/assets/catalog.js";
 import { parseCommand } from "../dist/assets/guide.js";
 import { Preferences } from "../dist/assets/preferences.js";
-import { makeSphere, projectPoint } from "../dist/assets/scene.js";
+import { makeSphere, makeWorld, projectPoint } from "../dist/assets/scene.js";
+import { isWorld, worlds } from "../dist/assets/universe.js";
+import { travelProgress } from "../dist/assets/motion.js";
 
 const projects = [
   { name: "alpha", description: "Container tools", updatedAt: "2026-01-01T00:00:00Z", repositoryUrl: "https://github.com/microsoftic/alpha", siteUrl: "https://microsoftic.github.io/alpha/" },
@@ -20,13 +22,42 @@ test("project search matches descriptions, sorts by update, and does not mutate 
   assert.match(markdown, /Website: https:\/\/microsoftic.github.io\/alpha\//);
 });
 
-test("ATLAS only parses supported local actions, preserving project queries", () => {
+test("Universe navigator only parses supported local actions, preserving project queries", () => {
   assert.deepEqual(parseCommand("  theme Aurora "), { kind: "theme", theme: "aurora" });
   assert.deepEqual(parseCommand("find WSL Desktop"), { kind: "find", query: "WSL Desktop" });
   assert.deepEqual(parseCommand("agent mode"), { kind: "mode", mode: "agent" });
   assert.deepEqual(parseCommand("lab"), { kind: "page", path: "lab.html" });
+  assert.deepEqual(parseCommand("multiverse"), { kind: "page", path: "lab.html" });
+  assert.deepEqual(parseCommand("universe"), { kind: "page", path: "lab.html" });
   assert.deepEqual(parseCommand("constructor"), { kind: "help" });
   assert.deepEqual(parseCommand("https://unrelated.example"), { kind: "help" });
+});
+
+test("worlds produce distinct finite geometries at supported densities and reject inherited identifiers", () => {
+  for (const count of [40, 100, 180]) {
+    const sphere = makeWorld(count, "microsoftic");
+    const helix = makeWorld(count, "workspace");
+    const grid = makeWorld(count, "fluent");
+    assert.deepEqual(sphere, makeSphere(count));
+    assert.notDeepEqual(helix, sphere);
+    assert.notDeepEqual(grid, helix);
+    for (const points of [sphere, helix, grid]) {
+      assert.equal(points.length, count);
+      for (const point of points) assert.ok(Object.values(point).every(Number.isFinite));
+    }
+    for (const point of helix) assert.ok(Math.abs(Math.hypot(point.x, point.z) - .7) < 1e-10);
+    for (const point of grid) assert.ok(Math.abs(point.z) <= .35);
+  }
+  for (const name of Object.keys(worlds)) assert.equal(isWorld(name), true);
+  for (const invalid of [null, "", "constructor", "__proto__", "toString", "unknown"]) assert.equal(isWorld(invalid), false);
+});
+
+test("scroll travel is clamped before and after the stage, including short viewports", () => {
+  assert.equal(travelProgress(100, 1800, 800), 0);
+  assert.equal(travelProgress(-500, 1800, 800), .5);
+  assert.equal(travelProgress(-1200, 1800, 800), 1);
+  assert.equal(travelProgress(0, 600, 800), 0);
+  assert.equal(travelProgress(-1, 600, 800), 1);
 });
 
 test("blocked browser storage explains non-persistence without breaking current-page preferences", () => {
@@ -53,6 +84,8 @@ test("all four published routes include static content, agent context, and valid
     assert.match(html, /id="human-view"/);
     assert.match(html, /id="agent-content"/);
     assert.match(html, /<h1>/);
+    assert.doesNotMatch(html, /ATLAS|open observatory|folded portal/i);
+    assert.match(html, /id="motion-toggle"/);
     const agentText = html.match(/<pre id="agent-content">([\s\S]*?)<\/pre>/)?.[1];
     assert.ok(agentText);
     assert.doesNotMatch(agentText, /Connecting to GitHub|Nothing in this orbit/);
@@ -66,6 +99,18 @@ test("all four published routes include static content, agent context, and valid
   assert.match(await readFile("dist/llms.txt", "utf8"), /not an AI model/i);
 });
 
+test("Multiverse Agent context retains all real destinations and Fluent icons ship with attribution", async () => {
+  const html = await readFile("dist/lab.html", "utf8");
+  const agent = html.match(/<pre id="agent-content">([\s\S]*?)<\/pre>/)?.[1];
+  for (const world of Object.values(worlds)) {
+    assert.ok(agent.includes(world.title));
+    assert.ok(agent.includes(new URL(world.url, "https://microsoftic.github.io/").href));
+  }
+  const sprite = await readFile("dist/icons/fluent.svg", "utf8");
+  for (const icon of ["desktop", "code", "grid"]) assert.ok(sprite.includes(`id="${icon}"`));
+  assert.match(await readFile("dist/icons/LICENSE.txt", "utf8"), /Copyright \(c\) 2020 Microsoft Corporation/);
+  assert.match(await readFile("dist/icons/LICENSE.txt", "utf8"), /MIT License/);
+});
 test("every page shares the real OG image with matching dimensions and page-specific metadata", async () => {
   for (const route of ["index.html", "projects.html", "lab.html", "about.html"]) {
     const html = await readFile(`dist/${route}`, "utf8");

@@ -3,6 +3,8 @@ import { filterProjects, projectsMarkdown } from "./catalog.js";
 import { initializeGuide } from "./guide.js";
 import { Preferences, isTheme, type Theme, type Mode } from "./preferences.js";
 import { initializeScene } from "./scene.js";
+import { initializeMotion } from "./motion.js";
+import { initializeUniverse } from "./universe.js";
 
 function element<T extends HTMLElement>(id: string, type: { new(): T }): T {
   const result = document.getElementById(id);
@@ -143,6 +145,24 @@ function renderProjects(): void {
     const limit = Number(grid.dataset.limit) || Infinity;
     grid.replaceChildren(...matches.slice(0, limit).map(projectCard));
   }
+  const orbits = document.getElementById("project-orbits");
+  if (orbits) {
+    orbits.replaceChildren(...catalog.projects.slice(0, 4).map(project => {
+      const link = document.createElement("a");
+      link.className = "project-orbit";
+      link.href = project.siteUrl;
+      const icon = document.createElement("img");
+      icon.src = "brand/mark.svg";
+      icon.alt = "";
+      icon.width = 24;
+      icon.height = 24;
+      const label = document.createElement("span");
+      label.textContent = project.name;
+      link.append(icon, label);
+      return link;
+    }));
+    if (catalog.projects.length === 0) orbits.textContent = "New public project sites will appear here when Pages is enabled.";
+  }
   if (empty instanceof HTMLElement) empty.hidden = matches.length > 0;
   setStatus(`${discoveryStatus} · ${matches.length} ${matches.length === 1 ? "project" : "projects"}${query ? " matching your search" : " available"}`);
   updateAgent();
@@ -215,7 +235,8 @@ initializeGuide({
   projects: () => catalog?.projects ?? [],
   discoveryStatus: () => discoveryStatus
 });
-const canvas = document.getElementById("constellation");
-if (canvas instanceof HTMLCanvasElement) initializeScene(canvas);
+initializeMotion(preferences);
+initializeUniverse();
+document.querySelectorAll<HTMLCanvasElement>("canvas[data-universe-scene]").forEach(initializeScene);
 updateAgent();
 void load();
