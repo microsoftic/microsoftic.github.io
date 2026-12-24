@@ -1,20 +1,22 @@
-# Microsoftic Universe architecture
+# Microsoftic connected experience architecture
 
 ## Static multipage delivery
 
-TypeScript compiles to native browser modules in `dist/assets`. The Node builder renders `public/template.html` with each fragment in `public/pages`, creating four physical `.html` pages. There is no client-side router or SPA fallback, so direct GitHub Pages navigation works. Core content and navigation exist in the delivered HTML, even without JavaScript.
+TypeScript compiles to native browser modules in `dist/assets`. The builder renders the shared template and four fragments to physical `.html` routes defined in `site.ts`. All direct GitHub Pages URLs work without an SPA fallback; core content, the section index, and navigation exist without JavaScript.
+
+`navigation.ts` progressively intercepts only ordinary same-origin links to these four routes. It fetches and validates the next HTML document, replaces only main content, updates page-specific metadata and browser history, and focuses the requested section. The header, footer, canvas, scene state, preferences, guide, and discovered catalog remain alive. Delegated page controls are installed once. Newer navigations abort older requests; failures notify and perform ordinary navigation. Popstate restores the prior route and position. Downloads, external links, and modified clicks retain native behavior.
 
 The builder creates static page context in the Agent pane, a sitemap, robots directives, `llms.txt`, and an unavailable project-snapshot placeholder. It does not silently request GitHub during local builds or tests.
 
 ## Brand assets and social metadata
 
-`public/brand` contains original four-horizon compass artwork: a four-kite vector mark, raster icon and Universe wordmark, touch/raster favicons, and a 1200 × 630 PNG social cover. The vector is used in navigation, 3D overlays, and About; `public/favicon.svg` embeds the same geometry in a background tile. The approved orbital cover composition retains its headline with the new emblem. About exposes downloads.
+`public/brand` contains four-horizon compass artwork, a Microsoftic / Ideas into impact wordmark, favicons, and a 1200 × 630 social cover carrying the team's Intelligence, made useful positioning. The original modular compass remains consistent across formats. About exposes downloads.
 
 `public/icons/fluent.svg` vendors Microsoft's MIT-licensed Desktop, Code, and Grid Fluent UI System Icons as external SVG symbols. Original paths are retained with `currentColor` fills. Attribution and the complete license ship at `icons/LICENSE.txt`; these are design icons, not product logos.
 
 The shared template includes per-page Open Graph and large-image card metadata with canonical absolute URLs, image dimensions, content type, and alternative text. These are rendered into static HTML for crawlers without JavaScript; all pages share the same cover. Tests verify actual PNG dimensions against the published metadata and check the page-specific canonical URLs and titles.
 
-About describes Microsoftic's independent team and complementary Microsoft-ecosystem tooling without inventing member biographies or official affiliation. Its team description and disclaimer flow into Agent mode through the same page-fragment conversion.
+The team narrative centers on AI applications, solutions, products, SDKs, and tools, distinguishing focus and ambition from actual releases. WSL Desktop is a concrete public example; there are no invented products, biographies, customers, or partnerships. Purpose and the independence disclaimer flow into Agent mode through the same fragments.
 
 ## Project data
 
@@ -30,13 +32,17 @@ The header selects theme and Human/Agent mode. Valid explicit mode query paramet
 
 Local-storage access is isolated in `Preferences` and catches storage-access failures only, reporting non-persistence visibly. It never stores messages or credentials. Mode and theme controls apply immediately even when storage is denied.
 
-## 3D worlds, motion, and navigation
+## One continuous semantic network
 
-`universe.ts` owns typed world definitions and their actual destinations. `?world=` initializes the lab selection, validated against own keys; unknown values fall back to Microsoftic. Selection updates the accessible buttons, detail panel, URL, and a world-change event. The builder includes every world's description and destination in static Agent context using these same definitions.
+The builder extracts section/article `id` and `data-map-label` attributes into a validated, duplicate-checked map embedded as JSON in every route. The Connections text index and machine-readable content use the same section list. A newly labeled section needs no hand-maintained node entry.
 
-`scene.ts` initializes each `canvas[data-universe-scene]` separately. Microsoftic uses a Fibonacci sphere, Workspace a double helix, and Design a wavy dimensional grid. Nearby vertices are connected, rotated, and perspective-projected onto responsive, device-pixel-scaled 2D canvases. Orbit rings share the projection. Lab sliders change speed, density, and scale while preserving the selected world. Project orbit links come from the normal discovered catalog, with visible loading/failure states.
+`network.ts` combines every section with every discovered project, deduplicating by stable identifier. `pointForNode` deterministically maps identifiers onto 3D coordinates so new projects do not move existing nodes. There are no decorative point records or synthetic products. The existing live/snapshot pipeline remains the source of project data; search only filters cards, not the global map.
 
-`motion.ts` controls a persisted global pause setting; system reduced motion takes priority and disables the global resume button with an explanation. Passive scroll/resize events coalesce through one requested frame, computing clamped journey progress. Progress drives actual canvas camera yaw/pitch/scale and layered CSS perspective transforms. There is no perpetual scroll polling loop. Pausing resets the journey to a static composition and removes its long sticky space. Scenes' independent animation loops stop offscreen (IntersectionObserver), in hidden tabs, in Agent mode, and when locally or globally paused. Local playback buttons explain global pause instead of offering a nonfunctional resume. Manual manipulation remains available.
+`scene.ts` initializes one fixed canvas and projects its connected edges, orbital lines, and real HTML anchor nodes. Anchor destinations work with or without enhanced navigation. Hover and keyboard focus hold automatic rotation for stable targets; active-section state highlights the corresponding point. Node labels use textContent. A Canvas2D failure reports visibly while the static section/project links remain usable.
+
+The same scene element is moved into a native modal dialog for expanded exploration, then returned without recreation. Compact layouts leave the background inert and aria-hidden outside that dialog, preventing accidental interception or invisible tab stops. The map has ordinary anchor semantics, native Escape/focus behavior, and a static alternative index.
+
+`motion.ts` coalesces scroll/resize/content-size events through one requested frame, computes clamped document-wide progress, and identifies the current labeled section. One animation loop interpolates camera movement and rotates the network. Global pause and system reduced motion suppress automatic and scroll-linked movement; hidden tabs and Agent mode stop the loop. There are no long sticky stages or perpetual scroll polling loops. Scene state and slider values survive internal navigation; fresh controls are synchronized on page change.
 
 `guide.ts` is an original deterministic command guide, not an LLM integration. Supported commands select local UI actions, filter known projects, or offer explicit navigation links. Unsupported inputs produce command help rather than invented answers. All messages are browser-local text.
 

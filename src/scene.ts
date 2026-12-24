@@ -1,31 +1,7 @@
-import { isWorld, type WorldId } from "./universe.js";
+import { pointForNode, type MapNode } from "./network.js";
 
 interface Point3D { x: number; y: number; z: number }
 interface ProjectedPoint { x: number; y: number; depth: number }
-
-export function makeSphere(count: number): Point3D[] {
-  return Array.from({ length: count }, (_, index) => {
-    const y = 1 - (index / (count - 1)) * 2;
-    const radius = Math.sqrt(1 - y * y);
-    const angle = index * Math.PI * (3 - Math.sqrt(5));
-    return { x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius };
-  });
-}
-
-export function makeWorld(count: number, world: WorldId): Point3D[] {
-  if (world === "microsoftic") return makeSphere(count);
-  return Array.from({ length: count }, (_, index) => {
-    if (world === "workspace") {
-      const progress = Math.floor(index / 2) / Math.max(1, Math.ceil(count / 2) - 1);
-      const angle = progress * Math.PI * 4 + (index % 2) * Math.PI;
-      return { x: Math.cos(angle) * .7, y: progress * 2 - 1, z: Math.sin(angle) * .7 };
-    }
-    const columns = Math.ceil(Math.sqrt(count));
-    const x = ((index % columns) / Math.max(1, columns - 1) - .5) * 1.8;
-    const y = (Math.floor(index / columns) / Math.max(1, Math.ceil(count / columns) - 1) - .5) * 1.8;
-    return { x, y, z: Math.sin(x * 3) * Math.cos(y * 3) * .35 };
-  });
-}
 
 export function projectPoint(point: Point3D, yaw: number, pitch: number, size: number): ProjectedPoint {
   const x = point.x * Math.cos(yaw) - point.z * Math.sin(yaw);
@@ -36,257 +12,263 @@ export function projectPoint(point: Point3D, yaw: number, pitch: number, size: n
   return { x: x * size * perspective, y: y * size * perspective, depth };
 }
 
-export function initializeScene(canvas: HTMLCanvasElement): void {
-  const context = canvas.getContext("2d");
-  if (!context) {
-    const note = document.createElement("p");
-    note.className = "notice";
-    note.textContent = "The 3D canvas is unavailable in this browser. You can still explore every project and page.";
-    canvas.replaceWith(note);
-    return;
+export function initializeScene(initialNodes: MapNode[], notify: (message: string) => void): (nodes: MapNode[]) => void {
+  const canvas = document.getElementById("connection-canvas");
+  const layer = document.getElementById("connection-nodes");
+  const stage = document.getElementById("connection-stage");
+  const home = document.getElementById("connection-home");
+  const dialog = document.getElementById("connection-dialog");
+  const openButton = document.getElementById("map-toggle");
+  const closeButton = document.getElementById("close-map");
+  const core = document.getElementById("connection-core");
+  if (!(canvas instanceof HTMLCanvasElement) || !layer || !stage || !home ||
+      !(dialog instanceof HTMLDialogElement) || !(openButton instanceof HTMLButtonElement) || !closeButton || !core) {
+    throw new Error("Connected map markup is incomplete.");
   }
-  const ctx = context;
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const scene = canvas.closest("[data-scene]") ?? canvas.parentElement;
-  const stage = canvas.closest("[data-scroll-stage]");
-  const initialWorld = new URLSearchParams(location.search).get("world");
-  let world: WorldId = isWorld(initialWorld) ? initialWorld : "microsoftic";
-  let paused = false;
-  let visible = false;
-  let travel = 0;
-  let yaw = .3;
-  let pitch = -.25;
-  let speed = 1;
-  let zoom = 1;
-  let points = makeWorld(100, world);
+  const surface = canvas;
+  const nodeLayer = layer;
+  const scene = stage;
+  const sceneHome = home;
+  const mapDialog = dialog;
+  const opener = openButton;
+  const brand = core;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) notify("3D drawing is unavailable. Use the Connections page's text links to reach every section and project.");
+  const compact = matchMedia("(max-width: 900px)");
+  let nodes: MapNode[] = [];
+  let points: Point3D[] = [];
+  let anchors: HTMLAnchorElement[] = [];
   let links: [number, number][] = [];
-  let width = 0;
-  let height = 0;
-  let accent = "";
-  let secondary = "";
-  let line = "";
-  let background = "";
-  let dragging = false;
-  let previousX = 0;
-  let previousY = 0;
-  let frame = 0;
-  let lastTime = 0;
-  const pauseButton = scene?.querySelector<HTMLButtonElement>("[data-scene-pause]");
-  const speedInput = document.getElementById("scene-speed");
-  const densityInput = document.getElementById("scene-density");
-  const zoomInput = document.getElementById("scene-zoom");
+  let width = 0, height = 0, yaw = .3, pitch = -.2, progress = 0, targetProgress = 0;
+  let frame = 0, lastTime = 0, speed = 1, zoom = 1;
+  let hover = false, focus = false, dragging = false, previousX = 0, previousY = 0;
+  let accent = "", secondary = "", line = "";
+  let activeHref = "";
 
-  function updateLinks(): void {
-    links = [];
-    for (let a = 0; a < points.length; a++) {
-      for (let b = a + 1; b < points.length; b++) {
-        const distance = Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y, points[a].z - points[b].z);
-        if (distance < 3.7 / Math.sqrt(points.length)) links.push([a, b]);
-      }
-    }
+  function enabled(): boolean {
+    return document.documentElement.dataset.motion !== "paused" && document.documentElement.dataset.mode !== "agent";
   }
-
-  function readColors(): void {
+  function canAnimate(): boolean {
+    return enabled() && !document.hidden && !hover && !focus;
+  }
+  function colors(): void {
     const style = getComputedStyle(document.documentElement);
     accent = style.getPropertyValue("--accent").trim();
     secondary = style.getPropertyValue("--secondary").trim();
     line = style.getPropertyValue("--line").trim();
-    background = style.getPropertyValue("--scene-bg").trim();
   }
-
   function draw(): void {
-    if (!width || !height) return;
-    ctx.clearRect(0, 0, width, height);
-    const size = Math.min(width, height) * .31 * zoom * (1 + travel * .22);
-    const cameraYaw = yaw + travel * Math.PI * 1.4;
-    const cameraPitch = pitch + Math.sin(travel * Math.PI) * .35;
-    const centerX = width / 2;
-    const centerY = height / 2;
-    ctx.save();
-    ctx.translate(centerX, centerY);
-    ctx.strokeStyle = line;
-    ctx.lineWidth = .65;
-    ctx.beginPath();
-    ctx.moveTo(-width / 2, 0); ctx.lineTo(width / 2, 0);
-    ctx.moveTo(0, -height / 2); ctx.lineTo(0, height / 2);
-    ctx.stroke();
-    ctx.setLineDash([2, 7]);
-    ctx.beginPath();
-    ctx.arc(0, 0, size * 1.4, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
+    if (!width || !height || document.documentElement.dataset.mode === "agent") return;
+    ctx?.clearRect(0, 0, width, height);
+    const centerX = width * .5, centerY = height * .48;
+    const size = Math.min(width * .32, height * .31) * zoom;
+    const cameraYaw = yaw + progress * Math.PI * 1.4;
+    const cameraPitch = pitch + Math.sin(progress * Math.PI) * .32;
     const projected = points.map(point => projectPoint(point, cameraYaw, cameraPitch, size));
-    for (const [a, b] of links) {
-      const start = projected[a];
-      const end = projected[b];
-      ctx.globalAlpha = .12 + ((start.depth + end.depth + 2) / 4) * .44;
-      ctx.strokeStyle = accent;
-      ctx.beginPath();
-      ctx.moveTo(start.x, start.y);
-      ctx.lineTo(end.x, end.y);
-      ctx.stroke();
-    }
-
-    const sorted = [...projected].sort((a, b) => a.depth - b.depth);
-    for (const point of sorted) {
-      ctx.globalAlpha = Math.min(1, .35 + (point.depth + 1) * .3);
-      ctx.fillStyle = point.depth > .35 ? accent : secondary;
-      ctx.beginPath();
-      ctx.arc(point.x, point.y, 1 + (point.depth + 1) * .85, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (let ring = 0; ring < 3; ring++) {
-      ctx.globalAlpha = .35;
-      ctx.strokeStyle = ring === 1 ? secondary : accent;
-      ctx.beginPath();
-      for (let step = 0; step <= 100; step++) {
-        const angle = step / 100 * Math.PI * 2;
-        const point = projectPoint({
-          x: Math.cos(angle) * 1.2,
-          y: Math.sin(angle) * Math.sin(ring * 1.1 + .3) * 1.2,
-          z: Math.sin(angle) * Math.cos(ring * 1.1 + .3) * 1.2
-        }, -cameraYaw * .45, cameraPitch, size);
-        if (step === 0) ctx.moveTo(point.x, point.y);
-        else ctx.lineTo(point.x, point.y);
+    if (ctx) {
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.lineWidth = .7;
+      ctx.strokeStyle = line;
+      ctx.globalAlpha = .6;
+      const step = Math.max(34, size / 5);
+      for (let column = -4; column <= 4; column++) {
+        ctx.beginPath();
+        ctx.moveTo(column * step, size * .85); ctx.lineTo(column * step * .45, size * .2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-size * 1.35, size * (.2 + (column + 4) * .08));
+        ctx.lineTo(size * 1.35, size * (.2 + (column + 4) * .08));
+        ctx.stroke();
       }
-      ctx.stroke();
+      for (let ring = 0; ring < 3; ring++) {
+        ctx.strokeStyle = ring === 1 ? secondary : accent;
+        ctx.globalAlpha = .3;
+        ctx.beginPath();
+        for (let index = 0; index <= 100; index++) {
+          const angle = index * Math.PI / 50;
+          const point = projectPoint({ x: Math.cos(angle) * 1.28, y: Math.sin(angle) * Math.sin(ring + .3), z: Math.sin(angle) * Math.cos(ring + .3) }, -cameraYaw * .4, cameraPitch, size);
+          if (index === 0) ctx.moveTo(point.x, point.y);
+          else ctx.lineTo(point.x, point.y);
+        }
+        ctx.stroke();
+      }
+      for (const [a, b] of links) {
+        ctx.globalAlpha = .14 + (projected[a].depth + projected[b].depth + 2) * .07;
+        ctx.strokeStyle = nodes[a].href === activeHref || nodes[b].href === activeHref ? accent : secondary;
+        ctx.beginPath();
+        ctx.moveTo(projected[a].x, projected[a].y);
+        ctx.lineTo(projected[b].x, projected[b].y);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
-
-    ctx.globalAlpha = 1;
-    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size * .2);
-    gradient.addColorStop(0, secondary);
-    gradient.addColorStop(.15, accent);
-    gradient.addColorStop(1, background);
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.arc(0, 0, size * .17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    projected.forEach((point, index) => {
+      const anchor = anchors[index];
+      anchor.style.transform = `translate3d(${centerX + point.x}px, ${centerY + point.y}px, 0)`;
+      anchor.style.zIndex = String(Math.round((point.depth + 1) * 10) + 1);
+      anchor.style.setProperty("--depth-opacity", String(.55 + (point.depth + 1) * .2));
+    });
+    brand.style.transform = `translate(-50%, -50%) rotateX(${progress * 18}deg) rotateY(${progress * -25}deg)`;
   }
-
   function animate(time: number): void {
     frame = 0;
     const delta = lastTime ? Math.min(time - lastTime, 50) : 0;
     lastTime = time;
-    if (!dragging) yaw += delta * .00012 * speed;
+    if (!dragging) yaw += delta * .00007 * speed;
+    progress += (targetProgress - progress) * .09;
     draw();
     if (canAnimate()) frame = requestAnimationFrame(animate);
   }
-
-  function canAnimate(): boolean {
-    return !paused && visible && !document.hidden &&
-      document.documentElement.dataset.mode !== "agent" && document.documentElement.dataset.motion !== "paused";
-  }
-
-  function updatePlayback(): void {
-    const globallyPaused = document.documentElement.dataset.motion === "paused";
-    pauseButton?.setAttribute("aria-pressed", String(paused || globallyPaused));
-    pauseButton?.setAttribute("aria-label", globallyPaused ? "Scene motion paused globally" : paused ? "Resume scene animation" : "Pause scene animation");
-    if (pauseButton) {
-      pauseButton.disabled = globallyPaused;
-      pauseButton.textContent = globallyPaused ? "Motion paused" : paused ? "▷ Resume" : "Ⅱ Pause";
-    }
+  function playback(): void {
     if (frame) cancelAnimationFrame(frame);
-    frame = 0;
-    lastTime = 0;
+    frame = 0; lastTime = 0;
     if (canAnimate()) frame = requestAnimationFrame(animate);
     else draw();
   }
-
-  new IntersectionObserver(entries => {
-    visible = entries[0].isIntersecting;
-    updatePlayback();
-  }).observe(canvas);
-
-  new ResizeObserver(() => {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  function accessibility(): void {
+    const reading = document.documentElement.dataset.mode === "agent";
+    scene.inert = reading || (compact.matches && !mapDialog.open);
+    scene.setAttribute("aria-hidden", String(scene.inert));
+    opener.hidden = reading;
+  }
+  function updateNodes(next: MapNode[]): void {
+    const focusedId = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.nodeId : undefined;
+    nodes = next;
+    points = nodes.map(node => pointForNode(node.id));
+    links = [];
+    for (let index = 0; index < points.length; index++) {
+      const distances = points.map((point, other) => ({ other, distance: Math.hypot(point.x - points[index].x, point.y - points[index].y, point.z - points[index].z) }))
+        .filter(item => item.other !== index).sort((a, b) => a.distance - b.distance);
+      const neighbors = new Set([...(distances.slice(0, 3).map(item => item.other)), (index + 1) % points.length]);
+      for (const other of neighbors) if (index < other || other === 0 && index > 0) links.push([index, other]);
+    }
+    anchors = nodes.map(node => {
+      const anchor = document.createElement("a");
+      anchor.href = node.href;
+      anchor.className = "network-node";
+      anchor.dataset.nodeId = node.id;
+      anchor.dataset.kind = node.kind;
+      anchor.dataset.featured = String(/#(purpose|team|connections|directory)$/.test(node.href));
+      anchor.setAttribute("aria-label", `${node.kind === "project" ? "Project" : "Section"}: ${node.label}`);
+      const text = document.createElement("span");
+      text.textContent = node.label;
+      anchor.append(text);
+      if (anchor.dataset.featured === "true") {
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("class", "node-icon");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+        const name = node.href.endsWith("#directory") ? "desktop" : node.href.endsWith("#connections") ? "code" : "grid";
+        use.setAttribute("href", `icons/fluent.svg#${name}`);
+        icon.append(use);
+        anchor.append(icon);
+      }
+      return anchor;
+    });
+    nodeLayer.replaceChildren(...anchors);
+    document.querySelectorAll("[data-connection-count]").forEach(output => { output.textContent = String(nodes.length); });
+    if (focusedId) anchors.find(anchor => anchor.dataset.nodeId === focusedId)?.focus({ preventScroll: true });
+    highlight(activeHref);
     draw();
-  }).observe(canvas);
-
-  canvas.addEventListener("pointerdown", event => {
-    dragging = true;
-    previousX = event.clientX;
-    previousY = event.clientY;
-    canvas.setPointerCapture(event.pointerId);
+  }
+  function highlight(href: string): void {
+    activeHref = href;
+    anchors.forEach((anchor, index) => {
+      if (nodes[index].href === href) anchor.setAttribute("aria-current", "location");
+      else anchor.removeAttribute("aria-current");
+    });
+  }
+  opener.addEventListener("click", () => {
+    mapDialog.append(scene);
+    mapDialog.showModal();
+    opener.setAttribute("aria-expanded", "true");
+    accessibility();
+    closeButton.focus();
   });
-  canvas.addEventListener("pointermove", event => {
+  closeButton.addEventListener("click", () => mapDialog.close());
+  mapDialog.addEventListener("keydown", event => {
+    if (event.key === "Escape") { event.preventDefault(); mapDialog.close(); }
+  });
+  mapDialog.addEventListener("close", () => {
+    sceneHome.append(scene);
+    opener.setAttribute("aria-expanded", "false");
+    hover = false; focus = false;
+    accessibility(); playback();
+    opener.focus({ preventScroll: true });
+  });
+  scene.addEventListener("click", event => {
+    if (event.target instanceof Element && event.target.closest("a") && mapDialog.open) mapDialog.close();
+  });
+  scene.addEventListener("pointerenter", () => { hover = true; playback(); });
+  scene.addEventListener("pointerleave", () => { hover = false; playback(); });
+  scene.addEventListener("focusin", () => { focus = true; playback(); });
+  scene.addEventListener("focusout", () => { focus = scene.contains(document.activeElement); playback(); });
+  surface.addEventListener("pointerdown", event => {
+    dragging = true; previousX = event.clientX; previousY = event.clientY;
+    surface.setPointerCapture(event.pointerId);
+  });
+  surface.addEventListener("pointermove", event => {
     if (!dragging) return;
     yaw += (event.clientX - previousX) * .008;
-    pitch = Math.max(-1.3, Math.min(1.3, pitch + (event.clientY - previousY) * .008));
-    previousX = event.clientX;
-    previousY = event.clientY;
+    pitch = Math.max(-1.2, Math.min(1.2, pitch + (event.clientY - previousY) * .008));
+    previousX = event.clientX; previousY = event.clientY;
     draw();
   });
-  const stopDrag = () => { dragging = false; };
-  canvas.addEventListener("pointerup", stopDrag);
-  canvas.addEventListener("pointercancel", stopDrag);
-  canvas.addEventListener("lostpointercapture", stopDrag);
-  pauseButton?.addEventListener("click", () => { paused = !paused; updatePlayback(); });
-  motion.addEventListener("change", updatePlayback);
-  document.addEventListener("visibilitychange", updatePlayback);
-  document.addEventListener("motion-change", () => {
-    if (document.documentElement.dataset.motion === "paused") travel = 0;
-    updatePlayback();
-  });
-  stage?.addEventListener("universe-travel", event => {
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) surface.addEventListener(event, () => { dragging = false; });
+  new ResizeObserver(() => {
+    width = surface.clientWidth; height = surface.clientHeight;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    surface.width = width * ratio; surface.height = height * ratio;
+    ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw();
+  }).observe(surface);
+  document.addEventListener("scene-travel", event => {
     if (!(event instanceof CustomEvent) || typeof event.detail !== "number") return;
-    travel = paused || document.documentElement.dataset.motion === "paused" ? 0 : event.detail;
-    if (visible && document.documentElement.dataset.mode !== "agent") draw();
+    targetProgress = enabled() ? event.detail : 0;
+    if (!canAnimate()) { progress = targetProgress; draw(); }
   });
-  document.addEventListener("world-change", event => {
-    if (!(event instanceof CustomEvent) || !isWorld(event.detail)) return;
-    world = event.detail;
-    points = makeWorld(points.length, world);
-    updateLinks();
-    draw();
+  document.addEventListener("section-change", event => {
+    if (event instanceof CustomEvent && typeof event.detail === "string") { highlight(event.detail); draw(); }
   });
-  document.addEventListener("theme-change", () => { readColors(); draw(); });
+  document.addEventListener("motion-change", () => {
+    if (!enabled()) { targetProgress = 0; progress = 0; }
+    playback();
+  });
+  document.addEventListener("theme-change", () => { colors(); draw(); });
   document.addEventListener("mode-change", () => {
-    if (document.documentElement.dataset.mode === "agent") {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-    } else updatePlayback();
+    if (document.documentElement.dataset.mode === "agent" && mapDialog.open) mapDialog.close();
+    accessibility(); playback();
   });
-
-  function updateOutput(id: string, value: string): void {
-    const output = document.getElementById(id);
-    if (output) output.textContent = value;
-  }
-  if (speedInput instanceof HTMLInputElement) speedInput.addEventListener("input", () => {
-    speed = Number(speedInput.value);
-    updateOutput("speed-value", `${speed.toFixed(1)}×`);
-  });
-  if (densityInput instanceof HTMLInputElement) densityInput.addEventListener("input", () => {
-    points = makeWorld(Number(densityInput.value), world);
-    updateLinks();
-    updateOutput("density-value", `${points.length} nodes`);
+  document.addEventListener("visibilitychange", playback);
+  document.addEventListener("page-change", () => {
+    for (const [id, value, outputId] of [["scene-speed", speed, "speed-value"], ["scene-zoom", zoom, "zoom-value"]] as const) {
+      const input = document.getElementById(id);
+      if (input instanceof HTMLInputElement) input.value = String(value);
+      const output = document.getElementById(outputId);
+      if (output) output.textContent = `${value.toFixed(1)}×`;
+    }
     draw();
   });
-  if (zoomInput instanceof HTMLInputElement) zoomInput.addEventListener("input", () => {
-    zoom = Number(zoomInput.value);
-    updateOutput("zoom-value", `${zoom.toFixed(1)}×`);
+  compact.addEventListener("change", accessibility);
+  document.addEventListener("input", event => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    if (event.target.id === "scene-speed") speed = Number(event.target.value);
+    if (event.target.id === "scene-zoom") zoom = Number(event.target.value);
+    const output = document.getElementById(event.target.id === "scene-speed" ? "speed-value" : event.target.id === "scene-zoom" ? "zoom-value" : "");
+    if (output) output.textContent = `${Number(event.target.value).toFixed(1)}×`;
     draw();
   });
-  document.getElementById("scene-reset")?.addEventListener("click", () => {
-    yaw = .3; pitch = -.25; speed = 1; zoom = 1;
-    points = makeWorld(100, world);
-    updateLinks();
-    if (speedInput instanceof HTMLInputElement) speedInput.value = "1";
-    if (densityInput instanceof HTMLInputElement) densityInput.value = "100";
-    if (zoomInput instanceof HTMLInputElement) zoomInput.value = "1";
-    updateOutput("speed-value", "1.0×");
-    updateOutput("density-value", "100 nodes");
-    updateOutput("zoom-value", "1.0×");
+  document.addEventListener("click", event => {
+    if (!(event.target instanceof Element) || !event.target.closest("#scene-reset")) return;
+    yaw = .3; pitch = -.2; speed = 1; zoom = 1;
+    for (const id of ["scene-speed", "scene-zoom"]) {
+      const input = document.getElementById(id);
+      if (input instanceof HTMLInputElement) { input.value = "1"; input.dispatchEvent(new Event("input", { bubbles: true })); }
+    }
     draw();
   });
-  readColors();
-  updateLinks();
-  updatePlayback();
+  colors(); updateNodes(initialNodes); accessibility(); playback();
+  return updateNodes;
 }

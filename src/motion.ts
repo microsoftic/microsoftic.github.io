@@ -1,7 +1,7 @@
 import type { Preferences } from "./preferences.js";
 
-export function travelProgress(top: number, height: number, viewport: number): number {
-  return Math.max(0, Math.min(1, -top / Math.max(1, height - viewport)));
+export function travelProgress(offset: number, height: number, viewport: number): number {
+  return Math.max(0, Math.min(1, offset / Math.max(1, height - viewport)));
 }
 
 export function initializeMotion(preferences: Preferences): void {
@@ -12,25 +12,26 @@ export function initializeMotion(preferences: Preferences): void {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let userPaused = preferences.read("motion") === "paused";
   let pending = 0;
-  const stages = Array.from(document.querySelectorAll<HTMLElement>("[data-scroll-stage]"));
 
-  function updateStages(): void {
+  function update(): void {
     pending = 0;
     const enabled = root.dataset.motion !== "paused" && root.dataset.mode !== "agent";
-    for (const stage of stages) {
-      const rect = stage.getBoundingClientRect();
-      const progress = enabled ? travelProgress(rect.top, rect.height, innerHeight) : 0;
-      stage.style.setProperty("--travel", String(progress));
-      stage.dispatchEvent(new CustomEvent("universe-travel", { detail: progress }));
-      const output = stage.querySelector("[data-travel-value]");
-      if (output) output.textContent = `${String(Math.round(progress * 100)).padStart(2, "0")}%`;
+    const progress = enabled ? travelProgress(scrollY, document.documentElement.scrollHeight, innerHeight) : 0;
+    root.style.setProperty("--travel", String(progress));
+    document.dispatchEvent(new CustomEvent("scene-travel", { detail: progress }));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("#human-view [data-map-label]"));
+    const active = sections.filter(section => section.getBoundingClientRect().top <= innerHeight * .45).at(-1) ?? sections[0];
+    if (active) {
+      const page = document.body.dataset.path;
+      document.dispatchEvent(new CustomEvent("section-change", { detail: `${page}#${active.id}` }));
+      const label = document.getElementById("active-section");
+      if (label) label.textContent = active.dataset.mapLabel ?? "";
     }
+    document.querySelectorAll("[data-travel-value]").forEach(output => { output.textContent = `${Math.round(progress * 100)}%`; });
   }
-
   function schedule(): void {
-    if (!pending) pending = requestAnimationFrame(updateStages);
+    if (!pending) pending = requestAnimationFrame(update);
   }
-
   function apply(): void {
     const paused = userPaused || reduced.matches;
     root.dataset.motion = paused ? "paused" : "running";
@@ -51,5 +52,8 @@ export function initializeMotion(preferences: Preferences): void {
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule, { passive: true });
   document.addEventListener("mode-change", schedule);
+  document.addEventListener("page-change", schedule);
+  const main = document.getElementById("main");
+  if (main) new ResizeObserver(schedule).observe(main);
   apply();
 }

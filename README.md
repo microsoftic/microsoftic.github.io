@@ -1,21 +1,23 @@
-# Microsoftic Universe
+# Microsoftic / Intelligence, made useful
 
-A multipage home for public Microsoftic projects at **https://microsoftic.github.io/**. One independent universe within a creative Multiverse: scroll-linked 3D scenes, three explorable worlds, three themes, Human/Agent reading modes, and automatic project discovery.
+The home of an independent team building **AI applications, solutions, products, SDKs, and relevant developer tools**, with a Microsoft-ecosystem focus. Our ambition is to close the distance between what intelligence makes possible and what people can actually use. The site at **https://microsoftic.github.io/** connects that purpose with real public projects.
+
+The content distinguishes long-term direction from released work: capability areas are not a fabricated product portfolio. The directory reflects actual public Pages-enabled repositories.
 
 ## Explore
 
 | Page | What it does |
 | --- | --- |
-| Overview (`index.html`) | Interactive 3D hero, a scroll-linked parallax journey, and the first three directory entries alphabetically |
+| Overview (`index.html`) | Purpose, big-picture vision, four capability areas, building principles, and the first three discovered projects |
 | Projects (`projects.html`) | All discovered sites, description search, alphabetical/recently-updated sorting, and manual refresh |
-| Multiverse lab (`lab.html`) | Switch between spherical Microsoftic, double-helix Workspace, and dimensional-grid Design worlds; rotate, pause, tune geometry, and follow real project/design links |
-| About (`about.html`) | The independent Microsoftic team, Microsoft-ecosystem focus, downloadable brand assets, and discovery/privacy notes |
+| Connections (`lab.html`) | Accessible section index, how the shared map works, motion/perspective controls, and themes |
+| Team & vision (`about.html`) | Team purpose, long-term ambition, AI/developer focus, principles, contribution paths, brand assets, discovery, and privacy |
 
 ## Brand identity and sharing
 
-Microsoftic is an independent team building useful features and workflows around Microsoft products and platforms. About introduces that purpose, highlights the public WSL Desktop project, and clearly states that Microsoftic is not affiliated with, sponsored by, or endorsed by Microsoft. No individual team members or partnership claims are invented.
+Microsoftic builds toward connected AI experiences and reusable foundations around Microsoft products and platforms. About highlights our actual public WSL Desktop project and clearly states that Microsoftic is not affiliated with, sponsored by, or endorsed by Microsoft. No member biographies, customers, partnerships, release counts, or SDK launches are invented.
 
-The original **four-horizon compass** uses four offset kite-shaped panels in azure, turquoise, violet, and copper around an open center. Its silhouette is deliberately different from Microsoft's upright four-square window. The logo pairs it with the Microsoftic Universe wordmark; the header, footer, favicons, About panel, and updated orbital social cover share the identity. Original artwork is not a guarantee of trademark clearance.
+The original **four-horizon compass** uses four offset kite-shaped panels in azure, turquoise, violet, and copper around an open center. Its silhouette is deliberately different from Microsoft's upright four-square window. The wordmark reads **Microsoftic / Ideas into impact** and the social cover says **Intelligence, made useful**. Original artwork is not a guarantee of trademark clearance.
 
 The desktop, code, and grid symbols are Microsoft's **Fluent UI System Icons**, not Microsoft product logos. They are vendored locally in [`public/icons/fluent.svg`](public/icons/fluent.svg), with exact upstream path geometry and `currentColor` fills. See the [upstream project](https://github.com/microsoft/fluentui-system-icons) and included [MIT license and attribution](public/icons/LICENSE.txt). Their use does not imply affiliation.
 
@@ -35,11 +37,15 @@ Every built page includes its own Open Graph title, description, canonical URL, 
 
 ## Themes and motion
 
-Choose **Midnight**, **Porcelain** (light), or **Aurora** in the header or the lab. Theme, mode, and global motion preferences are saved in local storage, not sent to a service. If storage is blocked, the page still works and reports that preferences cannot be saved.
+Choose **Midnight**, **Porcelain** (light), or **Aurora** in the header or Connections page. Theme, mode, and global motion preferences stay in local storage. If storage is blocked, the page still works and reports that settings cannot be saved.
 
-Scenes use actual 3D coordinates and perspective projection onto canvases, not pre-rendered video. Drag to rotate. Scrolling the Overview journey changes the actual camera angle and scale while CSS 3D layers move at different depths. The header's **Pause animations** control stops automatic and scroll-linked motion globally; scenes also have local pause controls. System reduced motion always takes priority and removes the long sticky journey. Manual dragging and sliders still work. Animation stops offscreen, in background tabs, and in Agent mode. No WebGL or graphics dependency is needed.
+**One persistent 3D network** accompanies the whole application, not separate boxed animations. Scrolling any page changes the camera perspective and highlights the current section. Every point links to a real section or discovered project. Section nodes are generated from `id` and `data-map-label` on page fragments; add a labeled section and it joins the map automatically. Project nodes use the existing discovery catalog. Stable identifier-based positions prevent new projects from rearranging existing points.
 
-The **Multiverse** is our creative navigation concept, not a Microsoft product: Microsoftic links to our directory, Workspace to WSL Desktop, and Design to Fluent UI System Icons. Share a selected world with `lab.html?world=microsoftic`, `?world=workspace`, or `?world=fluent`. Invalid values open the home universe. The live project orbit uses discovered public Pages sites, never fictional sample projects.
+Internal navigation progressively loads the four physical routes while preserving the same canvas, rotation, controls, theme, catalog, and navigator. Back/forward navigation and section links work; without JavaScript, the physical pages still load normally. A failed enhanced navigation explicitly falls back to a normal page load.
+
+Hover/focus holds the map steady; drag its background to rotate. **Explore connections** opens the same scene in a native keyboard-accessible dialog. On small screens the background is quiet and noninteractive until opened, so it cannot block reading or scrolling. The Connections page also has a complete static text index.
+
+The header's **Pause animations** control stops automatic and scroll-linked motion. System reduced motion takes priority. Manual dragging and perspective controls remain available. Animation stops in hidden tabs and Agent mode. There are no artificial density points, sticky-scroll dead zones, WebGL, or graphics dependencies.
 
 ## Human and Agent modes
 
@@ -48,7 +54,7 @@ The **Multiverse** is our creative navigation concept, not a Microsoft product: 
 - Explicit `?mode=agent` or `?mode=human` overrides the saved preference. Mode is not inferred from user-agent strings.
 - [`llms.txt`](https://microsoftic.github.io/llms.txt) and [`api/projects.json`](https://microsoftic.github.io/api/projects.json) are static resources for clients that do not execute JavaScript. After the snapshot step, `llms.txt` also includes the discovered projects.
 
-## Universe navigator
+## Microsoftic navigator
 
 An original, command-based assistant. Open it using the corner button or **Ctrl/⌘ K**. It is not generative AI, a fictional-character recreation, or a celebrity impersonation. No messages leave the browser.
 
@@ -64,8 +70,8 @@ agent mode
 human mode
 projects
 lab
-universe
-multiverse
+connections
+vision
 about
 home
 help
@@ -136,10 +142,12 @@ The workflow's normal `GITHUB_TOKEN` is sufficient; it is used only server-side 
 | `public/style.css` | Responsive layouts and theme variables |
 | `src/app.ts` | Preferences, discovery rendering, Agent exports, page wiring |
 | `src/discovery.ts` | Paginated public API discovery and validated snapshot fallback |
-| `src/scene.ts` | Three-dimensional geometry, projection, motion, and lab controls |
+| `src/scene.ts` | One persistent 3D scene, semantic point links, dialog access, and perspective controls |
 | `src/motion.ts` | Global motion preference, reduced motion, and frame-coalesced scroll progress |
-| `src/universe.ts` | Typed worlds, shareable selections, destinations, and world-switch events |
-| `src/guide.ts` | Universe navigator command parsing and guide UI |
+| `src/network.ts` | Real section/project nodes and stable 3D positions |
+| `src/navigation.ts` | Progressive internal navigation with ordinary-page fallback and browser history |
+| `src/site.ts` | Shared route metadata |
+| `src/guide.ts` | Microsoftic navigator command parsing and guide UI |
 | `scripts/build.mjs` | Generates physical HTML routes, static agent text, and discovery placeholder |
 | `scripts/snapshot.mjs` | Publishes public metadata to JSON and `llms.txt` |
 | `tests/` | Focused automated regressions |

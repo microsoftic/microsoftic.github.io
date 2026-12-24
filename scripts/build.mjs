@@ -1,19 +1,21 @@
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { worlds } from "../dist/assets/universe.js";
+import { pages } from "../dist/assets/site.js";
 
 await mkdir("dist", { recursive: true });
 for (const entry of await readdir("public")) {
   if (entry !== "template.html" && entry !== "pages") await cp(`public/${entry}`, `dist/${entry}`, { recursive: true });
 }
 
-const pages = [
-  { id: "home", path: "index.html", title: "Microsoftic Universe", description: "One independent universe within a multiverse of possibilities. Explore our projects, scroll through 3D worlds, and discover tools around Microsoft." },
-  { id: "projects", path: "projects.html", title: "Project directory", description: "Automatically discover and search public Microsoftic GitHub Pages websites." },
-  { id: "lab", path: "lab.html", title: "Multiverse lab", description: "Explore Microsoftic, Workspace, and Design universes with interactive 3D geometry, live project links, and your own perspective." },
-  { id: "about", path: "about.html", title: "The Microsoftic team", description: "Meet the independent Microsoftic team building useful features and workflows around Windows, WSL, and GitHub. Not affiliated with Microsoft." }
-];
 const template = await readFile("public/template.html", "utf8");
 const escape = text => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const fragments = new Map(await Promise.all(pages.map(async page => [page.id, await readFile(`public/pages/${page.id}.html`, "utf8")])));
+const sections = pages.flatMap(page => Array.from(fragments.get(page.id).matchAll(/<(?:section|article)\b([^>]*\bdata-map-label="([^"]+)"[^>]*)>/g), match => {
+  const id = match[1].match(/\bid="([\w-]+)"/)?.[1];
+  if (!id) throw new Error(`Mapped section without a valid id: ${page.path} / ${match[2]}`);
+  return { id: `section:${page.id}:${id}`, label: match[2], href: `${page.path}#${id}`, kind: "section" };
+}));
+if (new Set(sections.map(section => section.id)).size !== sections.length) throw new Error("Section map contains duplicate identifiers.");
+const sectionLinks = sections.map(section => `<a href="${escape(section.href)}">${escape(section.label)}</a>`).join("\n");
 const markdown = html => html
   .replace(/<!-- agent:omit:start -->[\s\S]*?<!-- agent:omit:end -->/g, "")
   .replace(/<(button|label|select|output)\b[^>]*>[\s\S]*?<\/\1>/g, "")
@@ -28,10 +30,9 @@ const markdown = html => html
   .replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*\n/g, "\n\n").trim();
 
 for (const page of pages) {
-  const content = await readFile(`public/pages/${page.id}.html`, "utf8");
-  const destinations = page.id === "lab" ? `\n\n## Multiverse destinations\n${Object.values(worlds).map(world => `### ${world.title}\n${world.description}\n[${world.action}](${new URL(world.url, "https://microsoftic.github.io/")})`).join("\n\n")}` : "";
-  const agent = `${markdown(content)}${destinations}\n\n## Navigation\n${pages.map(item => `- [${item.title}](https://microsoftic.github.io/${item.path}?mode=agent)`).join("\n")}\n\n## Data access\n- Organization: https://github.com/microsoftic\n- Static project snapshot: https://microsoftic.github.io/api/projects.json\n- Machine-readable overview: https://microsoftic.github.io/llms.txt\n- The Universe navigator is a local command guide, not a language model.`;
-  const values = { title: escape(page.title), description: escape(page.description), page: page.id, path: page.path, content, agent: escape(agent) };
+  const content = fragments.get(page.id).replace("{{sectionLinks}}", sectionLinks);
+  const agent = `${markdown(content)}\n\n## Navigation\n${pages.map(item => `- [${item.title}](https://microsoftic.github.io/${item.path}?mode=agent)`).join("\n")}\n\n## Data access\n- Organization: https://github.com/microsoftic\n- Static project snapshot: https://microsoftic.github.io/api/projects.json\n- Machine-readable overview: https://microsoftic.github.io/llms.txt\n- The Microsoftic navigator is a local command guide, not a language model.`;
+  const values = { title: escape(page.title), description: escape(page.description), page: page.id, path: page.path, content, agent: escape(agent), sections: JSON.stringify(sections).replaceAll("<", "\\u003c") };
   await writeFile(`dist/${page.path}`, template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new Error(`Unknown template placeholder: ${key}`);
     return values[key];
@@ -40,7 +41,7 @@ for (const page of pages) {
 
 await mkdir("dist/api", { recursive: true });
 await writeFile("dist/api/projects.json", `${JSON.stringify({ schemaVersion: 1, generatedAt: null, projects: [] }, null, 2)}\n`);
-await writeFile("dist/llms.txt", `# Microsoftic Universe\n\n> An independent home for projects around the Microsoft ecosystem. Not affiliated with Microsoft. All project data is public GitHub metadata.\n\n## Pages\n${pages.map(page => `- [${page.title}](https://microsoftic.github.io/${page.path}?mode=agent): ${page.description}`).join("\n")}\n\n## Project discovery\nLive browser discovery lists all public repositories with GitHub Pages enabled, excluding this directory. New Pages sites appear without changes here. GitHub API data is rate-limited; the published JSON snapshot is refreshed by an hourly workflow (schedules may be delayed). A Pages flag is not a site health check. Default project URLs are https://microsoftic.github.io/REPOSITORY/; custom-domain exceptions are configurable.\n\n- [Project snapshot](https://microsoftic.github.io/api/projects.json)\n- [Organization](https://github.com/microsoftic)\n\n## Multiverse\nMicrosoftic Universe is the home project constellation, one universe within our creative Multiverse concept. The lab offers Microsoftic (sphere), Workspace (double helix, linking to WSL Desktop), and Design (dimensional grid, linking to Microsoft's Fluent UI System Icons). Use lab.html?world=microsoftic, lab.html?world=workspace, or lab.html?world=fluent. These are navigation worlds, not separate Microsoft products. Fluent design icons use the MIT license at /icons/LICENSE.txt; the four-horizon compass is original Microsoftic artwork.\n\n## Interface\nHuman mode includes scroll-linked 3D scenes and three themes. The global pause control and system reduced-motion preference stop automatic and parallax motion. Agent mode exposes page context, project links, Markdown copying, and JSON export. Explicit mode selection only; no user-agent detection. The Universe navigator is a local command guide, not an AI model. Preferences are stored in the browser; messages are not transmitted. There are no analytics or third-party fonts.\n`);
+await writeFile("dist/llms.txt", `# Microsoftic\n\n> Intelligence, made useful. An independent team building applications, solutions, products, SDKs, and relevant tools for the AI era, with a Microsoft-ecosystem focus. Not affiliated with Microsoft.\n\n## Vision\nClose the distance between what AI makes possible and what people can actually use. Connect purposeful applications with reusable foundations so each useful piece of work helps the next builder go further. These are areas of focus and long-term ambition, not a claim that every category already has a released product. See the project catalog for published work.\n\n## Pages\n${pages.map(page => `- [${page.title}](https://microsoftic.github.io/${page.path}?mode=agent): ${page.description}`).join("\n")}\n\n## Connected sections\n${sections.map(section => `- [${section.label}](https://microsoftic.github.io/${section.href})`).join("\n")}\n\n## Project discovery\nLive browser discovery lists all public repositories with GitHub Pages enabled, excluding this directory. New Pages sites appear in the directory and shared 3D map without manual entries. The published JSON snapshot is refreshed by an hourly workflow (schedules may be delayed). Failures and fallback timestamps are explicit. A Pages flag is not a site health check. Default project URLs are https://microsoftic.github.io/REPOSITORY/; custom-domain exceptions are configurable.\n\n- [Project snapshot](https://microsoftic.github.io/api/projects.json)\n- [Organization](https://github.com/microsoftic)\n\n## Interface\nOne persistent connected scene accompanies all sections and internal page navigation. Every point represents a real section or discovered project. The Connections page provides all section links without animation or JavaScript. Global pause and system reduced-motion preferences stop automatic and scroll-linked motion. Three themes and Human/Agent modes are available. Agent mode includes Markdown copying and JSON export. The Microsoftic navigator is a local command guide, not an AI model. Preferences stay in the browser; commands are not transmitted. No analytics, third-party fonts, or chat backend.\n`);
 await writeFile("dist/robots.txt", "User-agent: *\nAllow: /\nSitemap: https://microsoftic.github.io/sitemap.xml\n");
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(page => `<url><loc>https://microsoftic.github.io/${page.path}</loc></url>`).join("")}</urlset>\n`);
 await writeFile("dist/.nojekyll", "");

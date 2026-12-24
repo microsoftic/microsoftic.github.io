@@ -4,8 +4,9 @@ import { readFile, access } from "node:fs/promises";
 import { filterProjects, projectsMarkdown } from "../dist/assets/catalog.js";
 import { parseCommand } from "../dist/assets/guide.js";
 import { Preferences } from "../dist/assets/preferences.js";
-import { makeSphere, makeWorld, projectPoint } from "../dist/assets/scene.js";
-import { isWorld, worlds } from "../dist/assets/universe.js";
+import { projectPoint } from "../dist/assets/scene.js";
+import { buildNetwork, pointForNode, isSectionNode } from "../dist/assets/network.js";
+import { pagePath } from "../dist/assets/navigation.js";
 import { travelProgress } from "../dist/assets/motion.js";
 
 const projects = [
@@ -22,42 +23,43 @@ test("project search matches descriptions, sorts by update, and does not mutate 
   assert.match(markdown, /Website: https:\/\/microsoftic.github.io\/alpha\//);
 });
 
-test("Universe navigator only parses supported local actions, preserving project queries", () => {
+test("Microsoftic navigator only parses supported local actions, preserving project queries", () => {
   assert.deepEqual(parseCommand("  theme Aurora "), { kind: "theme", theme: "aurora" });
   assert.deepEqual(parseCommand("find WSL Desktop"), { kind: "find", query: "WSL Desktop" });
   assert.deepEqual(parseCommand("agent mode"), { kind: "mode", mode: "agent" });
   assert.deepEqual(parseCommand("lab"), { kind: "page", path: "lab.html" });
-  assert.deepEqual(parseCommand("multiverse"), { kind: "page", path: "lab.html" });
-  assert.deepEqual(parseCommand("universe"), { kind: "page", path: "lab.html" });
+  assert.deepEqual(parseCommand("connections"), { kind: "page", path: "lab.html" });
+  assert.deepEqual(parseCommand("vision"), { kind: "page", path: "about.html#vision" });
   assert.deepEqual(parseCommand("constructor"), { kind: "help" });
   assert.deepEqual(parseCommand("https://unrelated.example"), { kind: "help" });
 });
 
-test("worlds produce distinct finite geometries at supported densities and reject inherited identifiers", () => {
-  for (const count of [40, 100, 180]) {
-    const sphere = makeWorld(count, "microsoftic");
-    const helix = makeWorld(count, "workspace");
-    const grid = makeWorld(count, "fluent");
-    assert.deepEqual(sphere, makeSphere(count));
-    assert.notDeepEqual(helix, sphere);
-    assert.notDeepEqual(grid, helix);
-    for (const points of [sphere, helix, grid]) {
-      assert.equal(points.length, count);
-      for (const point of points) assert.ok(Object.values(point).every(Number.isFinite));
-    }
-    for (const point of helix) assert.ok(Math.abs(Math.hypot(point.x, point.z) - .7) < 1e-10);
-    for (const point of grid) assert.ok(Math.abs(point.z) <= .35);
-  }
-  for (const name of Object.keys(worlds)) assert.equal(isWorld(name), true);
-  for (const invalid of [null, "", "constructor", "__proto__", "toString", "unknown"]) assert.equal(isWorld(invalid), false);
+test("network points represent only actual sections and all projects, with stable positions after discovery", () => {
+  const section = { id: "section:home:vision", label: "Vision", href: "index.html#vision", kind: "section" };
+  const initial = buildNetwork([section, section], projects.slice(0, 1));
+  assert.equal(initial.length, 2);
+  const expanded = buildNetwork([section], projects);
+  assert.equal(expanded.length, 3);
+  assert.deepEqual(expanded.map(node => node.href), [section.href, ...projects.map(project => project.siteUrl)]);
+  assert.deepEqual(pointForNode(initial[1].id), pointForNode(expanded[1].id));
+  assert.equal(buildNetwork([], []).length, 0);
+  for (const invalid of [null, {}, { ...section, href: "javascript:alert(1)" }, { ...section, href: "missing.html#test" }]) assert.equal(isSectionNode(invalid), false);
+  assert.equal(isSectionNode(section), true);
+  assert.notDeepEqual(pointForNode("project:alpha"), pointForNode("project:beta"));
 });
 
-test("scroll travel is clamped before and after the stage, including short viewports", () => {
-  assert.equal(travelProgress(100, 1800, 800), 0);
-  assert.equal(travelProgress(-500, 1800, 800), .5);
-  assert.equal(travelProgress(-1200, 1800, 800), 1);
+test("document-wide travel is clamped, including pages shorter than the viewport", () => {
+  assert.equal(travelProgress(-100, 1800, 800), 0);
+  assert.equal(travelProgress(500, 1800, 800), .5);
+  assert.equal(travelProgress(1200, 1800, 800), 1);
   assert.equal(travelProgress(0, 600, 800), 0);
-  assert.equal(travelProgress(-1, 600, 800), 1);
+  assert.equal(travelProgress(1, 600, 800), 1);
+});
+
+test("enhanced navigation only accepts published site paths", () => {
+  assert.equal(pagePath("/"), "index.html");
+  assert.equal(pagePath("/about.html"), "about.html");
+  for (const path of ["/assets/app.js", "/api/projects.json", "/other/index.html", "/constructor", "/com.wslc.desktop/"]) assert.equal(pagePath(path), undefined);
 });
 
 test("blocked browser storage explains non-persistence without breaking current-page preferences", () => {
@@ -70,7 +72,7 @@ test("blocked browser storage explains non-persistence without breaking current-
 });
 
 test("constellation points lie in 3D space and projection varies with depth and rotation", () => {
-  const points = makeSphere(100);
+  const points = Array.from({ length: 100 }, (_, index) => pointForNode(`section:${index}`));
   assert.equal(points.length, 100);
   for (const point of points) assert.ok(Math.abs(Math.hypot(point.x, point.y, point.z) - 1) < 1e-10);
   assert.ok(projectPoint({ x: .5, y: 0, z: 1 }, 0, 0, 100).x > projectPoint({ x: .5, y: 0, z: -1 }, 0, 0, 100).x);
@@ -84,8 +86,9 @@ test("all four published routes include static content, agent context, and valid
     assert.match(html, /id="human-view"/);
     assert.match(html, /id="agent-content"/);
     assert.match(html, /<h1>/);
-    assert.doesNotMatch(html, /ATLAS|open observatory|folded portal/i);
+    assert.doesNotMatch(html, /ATLAS|open observatory|folded portal|multiverse|universe/i);
     assert.match(html, /id="motion-toggle"/);
+    assert.equal(Array.from(html.matchAll(/<canvas\b/g)).length, 1);
     const agentText = html.match(/<pre id="agent-content">([\s\S]*?)<\/pre>/)?.[1];
     assert.ok(agentText);
     assert.doesNotMatch(agentText, /Connecting to GitHub|Nothing in this orbit/);
@@ -99,12 +102,20 @@ test("all four published routes include static content, agent context, and valid
   assert.match(await readFile("dist/llms.txt", "utf8"), /not an AI model/i);
 });
 
-test("Multiverse Agent context retains all real destinations and Fluent icons ship with attribution", async () => {
+test("all semantic map destinations resolve and static section links work without JavaScript", async () => {
+  const home = await readFile("dist/index.html", "utf8");
+  const sections = JSON.parse(home.match(/<script id="section-map" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   const html = await readFile("dist/lab.html", "utf8");
   const agent = html.match(/<pre id="agent-content">([\s\S]*?)<\/pre>/)?.[1];
-  for (const world of Object.values(worlds)) {
-    assert.ok(agent.includes(world.title));
-    assert.ok(agent.includes(new URL(world.url, "https://microsoftic.github.io/").href));
+  assert.ok(sections.length > 20);
+  assert.equal(new Set(sections.map(section => section.id)).size, sections.length);
+  for (const section of sections) {
+    assert.equal(isSectionNode(section), true);
+    const [page, id] = section.href.split("#");
+    const target = await readFile(`dist/${page}`, "utf8");
+    assert.ok(target.includes(`id="${id}"`), section.href);
+    assert.ok(html.includes(`href="${section.href}"`));
+    assert.ok(agent.includes(new URL(section.href, "https://microsoftic.github.io/").href));
   }
   const sprite = await readFile("dist/icons/fluent.svg", "utf8");
   for (const icon of ["desktop", "code", "grid"]) assert.ok(sprite.includes(`id="${icon}"`));
@@ -136,7 +147,8 @@ test("team purpose and independent affiliation are present for humans and agents
   const html = await readFile("dist/about.html", "utf8");
   assert.match(html, /id="team"/);
   const agent = html.match(/<pre id="agent-content">([\s\S]*?)<\/pre>/)?.[1];
-  assert.match(agent, /Microsoftic team/);
+  assert.match(agent, /applications, solutions, products, SDKs/);
+  assert.match(agent, /not a claim of a finished platform/);
   assert.match(agent, /Windows, WSL, and GitHub/);
   assert.match(agent, /not affiliated with, sponsored by, or endorsed by Microsoft/);
 });

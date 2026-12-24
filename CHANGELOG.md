@@ -3,10 +3,13 @@
 ## [Unreleased]
 
 ### Changed
-- Rebranded the experience as Microsoftic Universe, with a local Universe navigator and an original four-horizon compass across the logo, icons, favicons, and updated orbital social cover.
-- Replaced the single-world lab with a Multiverse of spherical, double-helix, and dimensional-grid worlds, shareable selections, real destinations, and automatically discovered project orbit links.
+- Reframed Microsoftic around “Intelligence, made useful”: a team building AI applications, solutions, products, SDKs, and tools, with a clear long-term vision and honest distinction between ambition and published work.
+- Replaced separate boxed scenes and world-selection branding with one continuous, scroll-linked 3D network across all pages. Every point opens a real section or automatically discovered project.
+- Updated the logo tagline, social artwork, navigation, local Microsoftic navigator, About narrative, and Agent content to match the team's direction.
 
 ### Added
+- Persistent internal navigation that preserves the animated scene, preferences, project catalog, and browser history, with physical-page fallback.
+- Automatically generated section nodes, stable project positions, current-section highlighting, and a keyboard-accessible expanded map with a static text index.
 - Scroll-linked 3D camera travel and layered parallax, licensed Microsoft Fluent design icons, and a saved global pause control that respects reduced-motion preferences and stops offscreen animation.
 - An original Microsoftic icon, logo, vector mark, favicons, and 1200 × 630 social-sharing artwork with Open Graph metadata on every page.
 - An About introduction to the independent Microsoftic team, its Microsoft-ecosystem focus, an affiliation disclaimer, and downloadable brand assets.

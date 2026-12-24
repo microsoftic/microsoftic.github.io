@@ -24,7 +24,7 @@ export function parseCommand(input: string): Command {
   if (text === "human" || text === "human mode") return { kind: "mode", mode: "human" };
   const query = input.trim().replace(/^(find|search)\s+/i, "");
   if (/^(find|search)\s+\S/i.test(input.trim())) return { kind: "find", query };
-  const pages: Record<string, string> = { projects: "projects.html", lab: "lab.html", universe: "lab.html", multiverse: "lab.html", about: "about.html", home: "index.html" };
+  const pages: Record<string, string> = { projects: "projects.html", lab: "lab.html", connections: "lab.html", vision: "about.html#vision", about: "about.html", home: "index.html" };
   if (Object.hasOwn(pages, text)) return { kind: "page", path: pages[text] };
   return { kind: "help" };
 }
@@ -35,7 +35,7 @@ export function initializeGuide(actions: GuideActions): void {
   const form = document.getElementById("guide-form");
   const input = document.getElementById("guide-input");
   if (!(dialog instanceof HTMLDialogElement) || !messages || !(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement)) {
-    throw new Error("Universe navigator markup is incomplete.");
+    throw new Error("Microsoftic navigator markup is incomplete.");
   }
   const guideDialog = dialog;
   const log = messages;
@@ -72,7 +72,7 @@ export function initializeGuide(actions: GuideActions): void {
     const command = parseCommand(text);
     if (command.kind === "theme") {
       actions.setTheme(command.theme);
-      message(`Atmosphere set to ${command.theme}. Your constellation has a new perspective.`);
+      message(`Theme set to ${command.theme}.`);
     } else if (command.kind === "mode") {
       actions.setMode(command.mode);
       guideDialog.close();
@@ -95,7 +95,7 @@ export function initializeGuide(actions: GuideActions): void {
       link.textContent = `Open ${text.trim().toLowerCase()} ↗`;
       reply.append(link);
     } else {
-      message("These are local shortcuts, not an AI model. Try:\n• find wsl\n• theme midnight / porcelain / aurora\n• agent mode / human mode\n• projects / multiverse / about / home");
+      message("These are local shortcuts, not an AI model. Try:\n• find wsl\n• theme midnight / porcelain / aurora\n• agent mode / human mode\n• projects / connections / vision / about / home");
     }
   }
   form.addEventListener("submit", event => { event.preventDefault(); run(commandInput.value); });

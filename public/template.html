@@ -8,7 +8,7 @@
   <title>{{title}} / Microsoftic</title>
   <link rel="canonical" href="https://microsoftic.github.io/{{path}}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Microsoftic Universe">
+  <meta property="og:site_name" content="Microsoftic">
   <meta property="og:title" content="{{title}} / Microsoftic">
   <meta property="og:description" content="{{description}}">
   <meta property="og:url" content="https://microsoftic.github.io/{{path}}">
@@ -16,29 +16,29 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Microsoftic Universe four-horizon compass. More possibilities. Built around Microsoft. Independent tools for the Microsoft ecosystem.">
+  <meta property="og:image:alt" content="Microsoftic. Intelligence, made useful. AI applications, solutions, products, SDKs and developer tools.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{title}} / Microsoftic">
   <meta name="twitter:description" content="{{description}}">
   <meta name="twitter:image" content="https://microsoftic.github.io/brand/og.png">
-  <meta name="twitter:image:alt" content="Microsoftic Universe: independent tools for the Microsoft ecosystem, with an original four-panel compass.">
+  <meta name="twitter:image:alt" content="Microsoftic: intelligence, made useful. An independent team building around the Microsoft ecosystem.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="brand/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png" sizes="180x180">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="assets/app.js"></script>
 </head>
-<body data-page="{{page}}">
+<body data-page="{{page}}" data-path="{{path}}">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Microsoftic home">
-      <img class="brand-mark" src="brand/mark.svg" alt="" width="36" height="36"><span class="brand-label">microsoftic<small>UNIVERSE</small></span>
+      <img class="brand-mark" src="brand/mark.svg" alt="" width="36" height="36"><span class="brand-label">microsoftic<small>IDEAS INTO IMPACT</small></span>
     </a>
     <nav aria-label="Main navigation">
       <a href="index.html" data-nav="home">Overview</a>
       <a href="projects.html" data-nav="projects">Projects</a>
-      <a href="lab.html" data-nav="lab">Multiverse <span class="tiny-dot"></span></a>
-      <a href="about.html" data-nav="about">About</a>
+      <a href="lab.html" data-nav="lab">Connections <span class="tiny-dot"></span></a>
+      <a href="about.html" data-nav="about">Team &amp; vision</a>
     </nav>
     <div class="header-tools">
       <div class="mode-switch" role="group" aria-label="Reading mode">
@@ -53,7 +53,7 @@
         </select>
       </label>
       <button class="motion-button" id="motion-toggle" type="button" aria-label="Pause animations" aria-pressed="false">Ⅱ</button>
-      <button class="command-button" data-open-guide type="button" aria-label="Open Universe navigator">⌘ <span>K</span></button>
+      <button class="command-button" data-open-guide type="button" aria-label="Open Microsoftic navigator">⌘ <span>K</span></button>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -65,19 +65,30 @@
       <p id="agent-feedback" role="status" class="status"></p>
       <pre id="agent-content">{{agent}}</pre>
     </section>
-    <noscript><p class="notice">Live discovery, themes, and the 3D lab need JavaScript. You can still navigate these pages, read <a href="llms.txt">llms.txt</a>, or explore <a href="https://github.com/microsoftic">our GitHub repositories</a>.</p></noscript>
+    <noscript><p class="notice">Live discovery and the interactive map need JavaScript. Every page and section remains readable. You can also read <a href="llms.txt">llms.txt</a> or explore <a href="https://github.com/microsoftic">our repositories</a>.</p></noscript>
   </main>
   <footer class="site-footer">
-    <a class="brand footer-brand" href="./"><img class="brand-mark" src="brand/mark.svg" alt="" width="36" height="36"><span class="brand-label">microsoftic<small>UNIVERSE</small></span></a>
-    <span>One universe. A multiverse of possibilities.</span>
+    <a class="brand footer-brand" href="./"><img class="brand-mark" src="brand/mark.svg" alt="" width="36" height="36"><span class="brand-label">microsoftic<small>IDEAS INTO IMPACT</small></span></a>
+    <span>Intelligence, made useful. Progress, made together.</span>
     <div><a href="https://github.com/microsoftic">GitHub ↗</a><a href="llms.txt">For agents ↗</a><span>© <span id="year">2026</span> Microsoftic</span></div>
   </footer>
-  <button type="button" id="guide-launcher" data-open-guide aria-label="Open Universe navigator"><img src="brand/mark.svg" alt="" width="30" height="30"><span>Universe navigator<small>EXPLORE / FIND / PERSONALIZE</small></span><span aria-hidden="true">↗</span></button>
+  <script id="section-map" type="application/json">{{sections}}</script>
+  <div id="connection-home">
+    <aside id="connection-stage" aria-label="Connected sections and projects">
+      <canvas id="connection-canvas" aria-hidden="true"></canvas>
+      <div id="connection-nodes"></div>
+      <div id="connection-core" aria-hidden="true"><img src="brand/mark.svg" alt="" width="70" height="70"></div>
+      <div class="map-caption"><span><span class="live-dot"></span> THE CONNECTED PICTURE</span><strong id="active-section">Our purpose</strong><span><b data-connection-count>0</b> REAL CONNECTIONS / <span data-travel-value>0%</span> EXPLORED</span><small>Every point opens a section or project.<br>Hover or focus to hold. Drag the background to rotate.</small></div>
+    </aside>
+  </div>
+  <dialog id="connection-dialog" aria-label="Explore all connections"><button type="button" id="close-map" class="button">Back to reading ×</button></dialog>
+  <button type="button" id="map-toggle" aria-controls="connection-dialog" aria-expanded="false"><span aria-hidden="true">◎</span> Explore connections</button>
+  <button type="button" id="guide-launcher" data-open-guide aria-label="Open Microsoftic navigator"><img src="brand/mark.svg" alt="" width="30" height="30"><span>Microsoftic navigator<small>EXPLORE / FIND / PERSONALIZE</small></span><span aria-hidden="true">↗</span></button>
   <dialog id="guide" aria-labelledby="guide-title">
-    <div class="guide-header"><img src="brand/mark.svg" alt="" width="36" height="36"><div><h2 id="guide-title">Universe navigator</h2><p>Local shortcuts · not generative AI</p></div><button type="button" id="close-guide" aria-label="Close guide">×</button></div>
-    <div id="guide-messages" role="log" aria-live="polite"><p class="guide-reply">Welcome to Microsoftic Universe. Find a project, visit the Multiverse lab, or change your perspective. All commands stay in your browser.</p></div>
-    <div class="guide-suggestions"><button type="button" data-command="multiverse">Enter Multiverse</button><button type="button" data-command="theme aurora">Try Aurora</button><button type="button" data-command="help">Show shortcuts</button></div>
-    <form id="guide-form"><label class="sr-only" for="guide-input">Universe command</label><input id="guide-input" placeholder="Try “find wsl” or “multiverse”" autocomplete="off" maxlength="200"><button type="submit" aria-label="Send command">↗</button></form>
+    <div class="guide-header"><img src="brand/mark.svg" alt="" width="36" height="36"><div><h2 id="guide-title">Microsoftic navigator</h2><p>Local shortcuts · not generative AI</p></div><button type="button" id="close-guide" aria-label="Close guide">×</button></div>
+    <div id="guide-messages" role="log" aria-live="polite"><p class="guide-reply">Meet the team, explore our direction, or find a published project. All commands stay in your browser.</p></div>
+    <div class="guide-suggestions"><button type="button" data-command="vision">Our vision</button><button type="button" data-command="connections">Explore connections</button><button type="button" data-command="help">Show shortcuts</button></div>
+    <form id="guide-form"><label class="sr-only" for="guide-input">Navigator command</label><input id="guide-input" placeholder="Try “find wsl” or “vision”" autocomplete="off" maxlength="200"><button type="submit" aria-label="Send command">↗</button></form>
     <p class="guide-privacy">No model. No messages sent. Just useful shortcuts.</p>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
