@@ -4,10 +4,10 @@ import { readFile, access } from "node:fs/promises";
 import { filterProjects, projectsMarkdown } from "../dist/assets/catalog.js";
 import { parseCommand } from "../dist/assets/guide.js";
 import { Preferences } from "../dist/assets/preferences.js";
-import { projectPoint } from "../dist/assets/scene.js";
+import { projectPoint, focusForPoint, approachAngle } from "../dist/assets/scene.js";
 import { buildNetwork, pointForNode, isSectionNode } from "../dist/assets/network.js";
 import { pagePath } from "../dist/assets/navigation.js";
-import { travelProgress } from "../dist/assets/motion.js";
+import { travelProgress, sectionTravel } from "../dist/assets/motion.js";
 
 const projects = [
   { name: "alpha", description: "Container tools", updatedAt: "2026-01-01T00:00:00Z", repositoryUrl: "https://github.com/microsoftic/alpha", siteUrl: "https://microsoftic.github.io/alpha/" },
@@ -54,6 +54,26 @@ test("document-wide travel is clamped, including pages shorter than the viewport
   assert.equal(travelProgress(1200, 1800, 800), 1);
   assert.equal(travelProgress(0, 600, 800), 0);
   assert.equal(travelProgress(1, 600, 800), 1);
+});
+
+test("each section has its own visible parallax range rather than only document-wide travel", () => {
+  assert.equal(sectionTravel(800, 800), 1);
+  assert.equal(sectionTravel(200, 800), 0);
+  assert.equal(sectionTravel(-400, 800), -1);
+  assert.ok((sectionTravel(650, 800) - sectionTravel(350, 800)) * 64 > 30);
+  assert.ok(Number.isFinite(sectionTravel(0, 0)));
+});
+
+test("section camera targets bring every actual node forward and take the short angular path", () => {
+  for (let index = 0; index < 100; index++) {
+    const point = pointForNode(`section:${index}`);
+    const target = focusForPoint(point);
+    const projected = projectPoint(point, target.yaw, target.pitch, 100);
+    assert.ok(Math.abs(projected.x) < 1e-10);
+    assert.ok(projected.y < -40 && projected.y > -50);
+    assert.ok(projected.depth > .9);
+  }
+  assert.ok(Math.abs(approachAngle(Math.PI - .05, -Math.PI + .05, .5) - Math.PI) < 1e-10);
 });
 
 test("enhanced navigation only accepts published site paths", () => {
@@ -151,4 +171,7 @@ test("team purpose and independent affiliation are present for humans and agents
   assert.match(agent, /not a claim of a finished platform/);
   assert.match(agent, /Windows, WSL, and GitHub/);
   assert.match(agent, /not affiliated with, sponsored by, or endorsed by Microsoft/);
+  const human = html.match(/<div id="human-view">([\s\S]*?)<\/div>\s*<section id="agent-view"/)?.[1];
+  assert.ok(human);
+  assert.doesNotMatch(human, /<figure|brand\/(?:logo|og)\.(?:png|svg)/);
 });

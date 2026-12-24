@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Microsoftic. Intelligence, made useful.</title>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1"><stop stop-color="#15366a"/><stop offset=".5" stop-color="#0b1733"/><stop offset="1" stop-color="#251b50"/></linearGradient>
+    <linearGradient id="type" x2="1" y2=".5"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#c4e7ff"/><stop offset="1" stop-color="#b5a3ff"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#409cff" stop-opacity=".5"/><stop offset="1" stop-color="#409cff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#surface)"/>
+  <ellipse cx="1040" cy="170" rx="490" ry="420" fill="url(#light)"/>
+  <g fill="none" stroke="#b3d5ff" stroke-opacity=".18">
+    <ellipse cx="947" cy="305" rx="210" ry="235" transform="rotate(32 947 305)"/>
+    <ellipse cx="947" cy="305" rx="260" ry="105" transform="rotate(-35 947 305)"/>
+    <ellipse cx="947" cy="305" rx="245" ry="170" transform="rotate(55 947 305)"/>
+  </g>
+  <image href="mark.svg" x="62" y="49" width="55" height="55"/>
+  <text x="131" y="84" fill="#f3f8ff" font-family="Segoe UI, sans-serif" font-size="29" font-weight="600" letter-spacing="-1">microsoftic</text>
+  <text x="67" y="250" fill="url(#type)" font-family="Segoe UI, sans-serif" font-size="76" font-weight="600" letter-spacing="-3">Intelligence,</text>
+  <text x="67" y="335" fill="url(#type)" font-family="Segoe UI, sans-serif" font-size="76" font-weight="600" letter-spacing="-3">made useful.</text>
+  <text x="72" y="405" fill="#b9cde9" font-family="Segoe UI, sans-serif" font-size="23">AI applications. Connected solutions.</text>
+  <text x="72" y="442" fill="#b9cde9" font-family="Segoe UI, sans-serif" font-size="23">Products, SDKs and tools for the next builder.</text>
+  <image href="mark.svg" x="818" y="184" width="250" height="250" transform="rotate(-9 943 309)"/>
+  <text x="72" y="563" fill="#9dcaff" font-family="Segoe UI, sans-serif" font-size="18" letter-spacing="2">IDEAS INTO IMPACT</text>
+  <text x="917" y="563" fill="#b9cde9" font-family="Segoe UI, sans-serif" font-size="17">microsoftic.github.io</text>
+</svg>

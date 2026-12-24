@@ -3,6 +3,14 @@ import { pointForNode, type MapNode } from "./network.js";
 interface Point3D { x: number; y: number; z: number }
 interface ProjectedPoint { x: number; y: number; depth: number }
 
+export function focusForPoint(point: Point3D): { yaw: number; pitch: number } {
+  return { yaw: Math.atan2(point.x, point.z), pitch: Math.atan2(point.y, Math.hypot(point.x, point.z)) + .35 };
+}
+
+export function approachAngle(current: number, target: number, amount: number): number {
+  return current + Math.atan2(Math.sin(target - current), Math.cos(target - current)) * amount;
+}
+
 export function projectPoint(point: Point3D, yaw: number, pitch: number, size: number): ProjectedPoint {
   const x = point.x * Math.cos(yaw) - point.z * Math.sin(yaw);
   const z = point.x * Math.sin(yaw) + point.z * Math.cos(yaw);
@@ -39,7 +47,8 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
   let points: Point3D[] = [];
   let anchors: HTMLAnchorElement[] = [];
   let links: [number, number][] = [];
-  let width = 0, height = 0, yaw = .3, pitch = -.2, progress = 0, targetProgress = 0;
+  let width = 0, height = 0, yaw = 0, pitch = 0, progress = 0, targetProgress = 0;
+  let cameraYaw = .3, cameraPitch = -.2, targetYaw = .3, targetPitch = -.2, orbit = 0;
   let frame = 0, lastTime = 0, speed = 1, zoom = 1;
   let hover = false, focus = false, dragging = false, previousX = 0, previousY = 0;
   let accent = "", secondary = "", line = "";
@@ -62,9 +71,9 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
     ctx?.clearRect(0, 0, width, height);
     const centerX = width * .5, centerY = height * .48;
     const size = Math.min(width * .32, height * .31) * zoom;
-    const cameraYaw = yaw + progress * Math.PI * 1.4;
-    const cameraPitch = pitch + Math.sin(progress * Math.PI) * .32;
-    const projected = points.map(point => projectPoint(point, cameraYaw, cameraPitch, size));
+    const viewYaw = cameraYaw + yaw + Math.sin(orbit) * .1 + Math.sin(progress * Math.PI * 2) * .06;
+    const viewPitch = cameraPitch + pitch + Math.sin(orbit * .7) * .04;
+    const projected = points.map(point => projectPoint(point, viewYaw, viewPitch, size));
     if (ctx) {
       ctx.save();
       ctx.translate(centerX, centerY);
@@ -87,7 +96,7 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
         ctx.beginPath();
         for (let index = 0; index <= 100; index++) {
           const angle = index * Math.PI / 50;
-          const point = projectPoint({ x: Math.cos(angle) * 1.28, y: Math.sin(angle) * Math.sin(ring + .3), z: Math.sin(angle) * Math.cos(ring + .3) }, -cameraYaw * .4, cameraPitch, size);
+          const point = projectPoint({ x: Math.cos(angle) * 1.28, y: Math.sin(angle) * Math.sin(ring + .3), z: Math.sin(angle) * Math.cos(ring + .3) }, -viewYaw * .4, viewPitch, size);
           if (index === 0) ctx.moveTo(point.x, point.y);
           else ctx.lineTo(point.x, point.y);
         }
@@ -109,13 +118,15 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
       anchor.style.zIndex = String(Math.round((point.depth + 1) * 10) + 1);
       anchor.style.setProperty("--depth-opacity", String(.55 + (point.depth + 1) * .2));
     });
-    brand.style.transform = `translate(-50%, -50%) rotateX(${progress * 18}deg) rotateY(${progress * -25}deg)`;
+    brand.style.transform = `translate(-50%, -50%) perspective(600px) rotateX(${Math.sin(orbit * .7) * 10}deg) rotateY(${Math.sin(orbit) * 16}deg)`;
   }
   function animate(time: number): void {
     frame = 0;
     const delta = lastTime ? Math.min(time - lastTime, 50) : 0;
     lastTime = time;
-    if (!dragging) yaw += delta * .00007 * speed;
+    if (!dragging) orbit += delta * .0003 * speed;
+    cameraYaw = approachAngle(cameraYaw, targetYaw, .09);
+    cameraPitch += (targetPitch - cameraPitch) * .09;
     progress += (targetProgress - progress) * .09;
     draw();
     if (canAnimate()) frame = requestAnimationFrame(animate);
@@ -174,11 +185,23 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
     draw();
   }
   function highlight(href: string): void {
+    const changed = activeHref !== href;
     activeHref = href;
     anchors.forEach((anchor, index) => {
       if (nodes[index].href === href) anchor.setAttribute("aria-current", "location");
       else anchor.removeAttribute("aria-current");
     });
+    if (changed) aimAtSection();
+  }
+  function aimAtSection(): void {
+    if (!enabled()) return;
+    const point = points[nodes.findIndex(node => node.href === activeHref)];
+    if (!point) return;
+    const target = focusForPoint(point);
+    cameraYaw += yaw; cameraPitch += pitch;
+    yaw = 0; pitch = 0;
+    targetYaw = target.yaw; targetPitch = target.pitch;
+    if (!canAnimate()) { cameraYaw = targetYaw; cameraPitch = targetPitch; }
   }
   opener.addEventListener("click", () => {
     mapDialog.append(scene);
@@ -226,14 +249,16 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
   }).observe(surface);
   document.addEventListener("scene-travel", event => {
     if (!(event instanceof CustomEvent) || typeof event.detail !== "number") return;
-    targetProgress = enabled() ? event.detail : 0;
+    if (!enabled()) return;
+    targetProgress = event.detail;
     if (!canAnimate()) { progress = targetProgress; draw(); }
   });
   document.addEventListener("section-change", event => {
     if (event instanceof CustomEvent && typeof event.detail === "string") { highlight(event.detail); draw(); }
   });
   document.addEventListener("motion-change", () => {
-    if (!enabled()) { targetProgress = 0; progress = 0; }
+    if (!enabled()) targetProgress = progress;
+    else aimAtSection();
     playback();
   });
   document.addEventListener("theme-change", () => { colors(); draw(); });
@@ -262,7 +287,8 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
   });
   document.addEventListener("click", event => {
     if (!(event.target instanceof Element) || !event.target.closest("#scene-reset")) return;
-    yaw = .3; pitch = -.2; speed = 1; zoom = 1;
+    yaw = 0; pitch = 0; speed = 1; zoom = 1;
+    aimAtSection();
     for (const id of ["scene-speed", "scene-zoom"]) {
       const input = document.getElementById(id);
       if (input instanceof HTMLInputElement) { input.value = "1"; input.dispatchEvent(new Event("input", { bubbles: true })); }

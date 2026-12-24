@@ -11,19 +11,20 @@ The content distinguishes long-term direction from released work: capability are
 | Overview (`index.html`) | Purpose, big-picture vision, four capability areas, building principles, and the first three discovered projects |
 | Projects (`projects.html`) | All discovered sites, description search, alphabetical/recently-updated sorting, and manual refresh |
 | Connections (`lab.html`) | Accessible section index, how the shared map works, motion/perspective controls, and themes |
-| Team & vision (`about.html`) | Team purpose, long-term ambition, AI/developer focus, principles, contribution paths, brand assets, discovery, and privacy |
+| Team & vision (`about.html`) | Team purpose, long-term ambition, AI/developer focus, principles, contribution paths, discovery, and privacy; no artwork gallery |
 
 ## Brand identity and sharing
 
 Microsoftic builds toward connected AI experiences and reusable foundations around Microsoft products and platforms. About highlights our actual public WSL Desktop project and clearly states that Microsoftic is not affiliated with, sponsored by, or endorsed by Microsoft. No member biographies, customers, partnerships, release counts, or SDK launches are invented.
 
-The original **four-horizon compass** uses four offset kite-shaped panels in azure, turquoise, violet, and copper around an open center. Its silhouette is deliberately different from Microsoft's upright four-square window. The wordmark reads **Microsoftic / Ideas into impact** and the social cover says **Intelligence, made useful**. Original artwork is not a guarantee of trademark clearance.
+The original **four-horizon compass** uses four offset kite-shaped panels in azure, turquoise, violet, and rose around an open center. A beveled blue glass tile, dimensional shadows, and luminous gradients give the icon its own app-like identity, distinct from Microsoft's upright four-square window. The wordmark reads **Microsoftic / Ideas into impact** and the social cover says **Intelligence, made useful**. Original artwork is not a guarantee of trademark clearance.
 
 The desktop, code, and grid symbols are Microsoft's **Fluent UI System Icons**, not Microsoft product logos. They are vendored locally in [`public/icons/fluent.svg`](public/icons/fluent.svg), with exact upstream path geometry and `currentColor` fills. See the [upstream project](https://github.com/microsoft/fluentui-system-icons) and included [MIT license and attribution](public/icons/LICENSE.txt). Their use does not imply affiliation.
 
 | Asset | Dimensions / purpose |
 | --- | --- |
-| [`public/brand/mark.svg`](public/brand/mark.svg) | Scalable simplified vector mark; transparent background |
+| [`public/brand/mark.svg`](public/brand/mark.svg) | Scalable glass-gradient app icon |
+| [`public/brand/logo.svg`](public/brand/logo.svg), [`public/brand/og.svg`](public/brand/og.svg) | Editable vector layouts; keep alongside `mark.svg` |
 | [`public/brand/icon.png`](public/brand/icon.png) | 512 × 512 icon artwork |
 | [`public/brand/logo.png`](public/brand/logo.png) | 1008 × 280 horizontal logo |
 | [`public/brand/og.png`](public/brand/og.png) | 1200 × 630 social-sharing cover |
@@ -31,21 +32,21 @@ The desktop, code, and grid symbols are Microsoft's **Fluent UI System Icons**, 
 | [`public/brand/favicon-32.png`](public/brand/favicon-32.png) | 32 × 32 raster favicon |
 | [`public/favicon.svg`](public/favicon.svg) | Self-contained scalable favicon |
 
-These are intentional source assets, not disposable build artifacts. The About page provides download links. Raster artwork and the simplified vector mark share the same compass concept; the vector is optimized for small UI use.
+These are intentional source assets, not disposable build artifacts. Raster artwork is exported from the SVG layouts at the dimensions above; the small favicon uses simplified shading for legibility. The About page intentionally does not display logo/OG previews or download controls. The OG image remains available to social-sharing crawlers.
 
 Every built page includes its own Open Graph title, description, canonical URL, large-image card metadata, image alt text, and the shared absolute OG image URL. Social previews work after the site and assets are deployed publicly; external platforms may cache earlier previews. The static build copies the ready-to-use artwork without an image service or new build dependency.
 
 ## Themes and motion
 
-Choose **Midnight**, **Porcelain** (light), or **Aurora** in the header or Connections page. Theme, mode, and global motion preferences stay in local storage. If storage is blocked, the page still works and reports that settings cannot be saved.
+Choose **Midnight** (blue glass), **Porcelain** (frosted light), or **Aurora** (cyan/violet) in the header or Connections page. The original Microsoftic design combines Windows-inspired acrylic depth with iOS-inspired rounded glass surfaces, using system fonts, translucent navigation, soft lighting, and gradient controls rather than copying an operating-system interface. Theme, mode, and global motion preferences stay in local storage. If storage is blocked, the page still works and reports that settings cannot be saved.
 
-**One persistent 3D network** accompanies the whole application, not separate boxed animations. Scrolling any page changes the camera perspective and highlights the current section. Every point links to a real section or discovered project. Section nodes are generated from `id` and `data-map-label` on page fragments; add a labeled section and it joins the map automatically. Project nodes use the existing discovery catalog. Stable identifier-based positions prevent new projects from rearranging existing points.
+**One persistent 3D network** accompanies the whole application, not separate boxed animations. Each section has its own scroll-linked travel: headings, eyebrows, and copy move at different depths as they enter the viewport. The camera turns toward the current section's actual point, bringing it to the front above the brand icon rather than only changing its label. Ambient orbit remains gentle so the current connection stays legible. Every point links to a real section or discovered project. Section nodes are generated from `id` and `data-map-label` on page fragments; add a labeled section and it joins the map automatically. Project nodes use the existing discovery catalog. Stable identifier-based positions prevent new projects from rearranging existing points.
 
 Internal navigation progressively loads the four physical routes while preserving the same canvas, rotation, controls, theme, catalog, and navigator. Back/forward navigation and section links work; without JavaScript, the physical pages still load normally. A failed enhanced navigation explicitly falls back to a normal page load.
 
 Hover/focus holds the map steady; drag its background to rotate. **Explore connections** opens the same scene in a native keyboard-accessible dialog. On small screens the background is quiet and noninteractive until opened, so it cannot block reading or scrolling. The Connections page also has a complete static text index.
 
-The header's **Pause animations** control stops automatic and scroll-linked motion. System reduced motion takes priority. Manual dragging and perspective controls remain available. Animation stops in hidden tabs and Agent mode. There are no artificial density points, sticky-scroll dead zones, WebGL, or graphics dependencies.
+The header's **Pause animations** control stops automatic orbit, camera tracking, and section parallax. System reduced motion takes priority. Text remains fully visible and untransformed in either paused state; the map caption explains why motion is paused. Manual dragging and perspective controls remain available. Animation stops in hidden tabs and Agent mode. There is no scroll hijacking, forced snapping, artificial density, WebGL, or graphics dependency.
 
 ## Human and Agent modes
 
