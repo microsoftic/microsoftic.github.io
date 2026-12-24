@@ -1,0 +1,28 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+
+const root = resolve("dist");
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+
+createServer(async (request, response) => {
+  try {
+    const url = new URL(request.url ?? "/", "http://localhost");
+    const pathname = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
+    const file = resolve(root, `.${pathname}`);
+    if (!file.startsWith(`${root}${sep}`)) {
+      response.writeHead(403).end("Forbidden");
+      return;
+    }
+    const body = await readFile(file);
+    response.writeHead(200, { "Content-Type": `${types[extname(file)] ?? "application/octet-stream"}; charset=utf-8` });
+    response.end(body);
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+      response.writeHead(404).end("Not found");
+      return;
+    }
+    console.error(error);
+    response.writeHead(500).end("Unable to serve file");
+  }
+}).listen(8080, "127.0.0.1", () => console.log("Site available at http://127.0.0.1:8080/"));

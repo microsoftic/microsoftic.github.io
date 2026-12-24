@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover public projects and websites from Microsoftic.">
+  <meta name="theme-color" content="#111a1a">
+  <title>Microsoftic — Project directory</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Microsoftic home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>microsoftic<span class="brand-period">.</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="nav-current" href="#projects-section">Projects</a>
+      <a class="nav-github" href="https://github.com/microsoftic">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> THE MICROSOFTIC DIRECTORY</p>
+        <h1>Ideas made<br><em>accessible.</em></h1>
+        <p class="hero-description">A home for the things we build, share, and make available to everyone.</p>
+        <a class="hero-link" href="#projects-section">Explore our projects <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="art-center"><span>m.</span></div>
+        <span class="art-spark spark-one">✳</span>
+        <span class="art-spark spark-two">✦</span>
+        <span class="art-label">BUILD / SHARE / DISCOVER</span>
+      </div>
+      <div class="hero-bottom">
+        <span>INDEPENDENT IDEAS. OPEN ACCESS.</span>
+        <span>01 — DIRECTORY</span>
+      </div>
+    </section>
+
+    <section id="projects-section" class="directory">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow"><span class="dot"></span> DISCOVER WHAT'S NEXT</p>
+          <h2>Our projects<span class="heading-dot">.</span></h2>
+          <p>Explore the latest public websites from the Microsoftic organization.</p>
+        </div>
+        <div class="project-total"><span id="project-count">—</span><small>PUBLIC SITES</small></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-label"><span class="live-dot"></span> AUTO-DISCOVERED FROM GITHUB</div>
+        <label class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="sr-only">Search projects</span>
+          <input id="search" type="search" placeholder="Search projects" autocomplete="off" disabled>
+        </label>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Discovering public projects on GitHub…</p>
+      <button id="retry" class="retry" type="button" hidden>Try again</button>
+      <div id="projects" class="project-grid"></div>
+      <noscript><p class="noscript">JavaScript is required to discover projects. Visit <a href="https://github.com/microsoftic">Microsoftic on GitHub</a> instead.</p></noscript>
+    </section>
+
+    <section class="closing">
+      <div>
+        <p class="eyebrow">GOOD THINGS ARE BUILT TOGETHER</p>
+        <h2>Curious about<br>what's next<span>.</span></h2>
+      </div>
+      <a href="https://github.com/microsoftic">Find us on GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer><span>© Microsoftic</span><span>BUILT TO BE SHARED.</span><a href="https://github.com/microsoftic">GITHUB ↗</a></footer>
+</body>
+</html>
