@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#101616"/>
-  <text x="10" y="46" font-family="Georgia,serif" font-size="48" font-style="italic" fill="#ff9a68">m</text>
-  <circle cx="53" cy="16" r="4" fill="#ff9a68"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Microsoftic</title>
+  <rect width="100" height="100" rx="20" fill="#101616"/>
+  <g transform="translate(5 5) scale(.9)">
+    <path d="M10 30 52 6 68 15 26 39Z" fill="#ff9a68"/>
+    <path d="M10 30 26 39 26 80 10 71Z" fill="#df7548"/>
+    <path d="M36 42 74 20 90 29 52 51Z" fill="#ff9a68"/>
+    <path d="M36 42 52 51 52 92 36 83Z" fill="#ed8654"/>
+    <path d="M74 38 90 29 90 70 74 79Z" fill="#a6cac0"/>
+  </g>
 </svg>

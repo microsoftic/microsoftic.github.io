@@ -6,6 +6,14 @@ TypeScript compiles to native browser modules in `dist/assets`. The Node builder
 
 The builder creates static page context in the Agent pane, a sitemap, robots directives, `llms.txt`, and an unavailable project-snapshot placeholder. It does not silently request GitHub during local builds or tests.
 
+## Brand assets and social metadata
+
+`public/brand` contains committed artwork: an original folded-portal vector mark, raster icon and logo, touch/raster favicons, and a 1200 × 630 PNG social cover. The simplified vector mark is used in shared navigation and the About identity panel, while `public/favicon.svg` embeds the same geometry in a self-contained background tile. The About page exposes the logo, icon, and OG cover with download links.
+
+The shared template includes per-page Open Graph and large-image card metadata with canonical absolute URLs, image dimensions, content type, and alternative text. These are rendered into static HTML for crawlers without JavaScript; all pages share the same cover. Tests verify actual PNG dimensions against the published metadata and check the page-specific canonical URLs and titles.
+
+About describes Microsoftic's independent team and complementary Microsoft-ecosystem tooling without inventing member biographies or official affiliation. Its team description and disclaimer flow into Agent mode through the same page-fragment conversion.
+
 ## Project data
 
 `discovery.ts` fetches all pages of the public organization repository API with per-request timeouts. It filters on `has_pages`, rejects explicitly private repositories, and excludes the organization site itself. GitHub-provided descriptions are inserted with `textContent`. Repository and default website links are constructed from encoded repository names. Custom domains have an explicit maintainer mapping.

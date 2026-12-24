@@ -4,7 +4,7 @@ import { extname, resolve, sep } from "node:path";
 
 const root = resolve("dist");
 const port = Number(process.env.PORT ?? 8080);
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json", ".txt": "text/plain", ".xml": "application/xml" };
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".txt": "text/plain", ".xml": "application/xml" };
 
 createServer(async (request, response) => {
   try {

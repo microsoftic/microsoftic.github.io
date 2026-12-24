@@ -76,8 +76,7 @@ p { color: var(--muted); }
 .skip-link:focus { top: 10px; }
 .site-header { width: 94%; max-width: 1500px; margin: auto; min-height: 94px; display: flex; align-items: center; justify-content: space-between; gap: 25px; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; gap: 10px; align-items: center; font-size: 21px; letter-spacing: -.06em; font-weight: 650; white-space: nowrap; }
-.brand-mark { width: 29px; height: 29px; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--accent); border-radius: 6px; font-family: Georgia, serif; font-size: 24px; font-style: italic; line-height: 1; }
-.brand-mark span { margin-left: -2px; margin-top: 6px; }
+.brand-mark { width: 32px; height: 32px; display: block; flex-shrink: 0; object-fit: contain; }
 .brand-suffix { color: var(--accent); margin-left: 1px; font-weight: 300; }
 .site-header nav { display: flex; gap: 27px; align-items: center; font-size: 12px; color: var(--muted); }
 .site-header nav a { white-space: nowrap; padding-block: 35px; position: relative; }
@@ -203,8 +202,8 @@ select option { background: var(--panel); color: var(--ink); }
 .preview-aurora { --preview-line: #78629f; --preview-accent: #c2f086; background: #161424; }
 .about-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 90px; padding-bottom: 90px; }
 .about-statement { background: var(--panel); border: 1px solid var(--line); padding: 45px; align-self: start; }
-.large-symbol { display: block; font: italic 150px Georgia, serif; letter-spacing: -.1em; color: var(--secondary); line-height: 1.4; }
-.large-symbol span { color: var(--accent); }
+.about-brand-icon { display: block; width: 160px; max-width: 100%; height: auto; margin: 15px 0 35px; }
+.about-statement > p:not(.eyebrow) { font-size: 13px; margin-bottom: 25px; }
 .about-statement .eyebrow { font-size: 8px; margin-top: 22px; }
 .about-statement h2 { font-size: 42px; }
 .about-statement .text-link { color: var(--accent); }
@@ -213,6 +212,18 @@ select option { background: var(--panel); color: var(--ink); }
 .about-copy h2 { font-size: 29px; margin-bottom: 20px; }
 .about-copy p { font-size: 13px; line-height: 1.9; }
 .about-copy a { color: var(--accent); text-decoration: underline; }
+.team-focus { padding: 0; margin: 25px 0; list-style: none; }
+.team-focus li { padding: 16px 0; border-top: 1px solid var(--line); }
+.team-focus strong { display: block; color: var(--ink); font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+.team-focus span { display: block; color: var(--muted); font-size: 12px; }
+.about-copy .affiliation-note { border-left: 2px solid var(--accent); background: var(--panel); padding: 16px 20px; font-size: 11px; }
+.brand-section { padding-bottom: 90px; }
+.brand-description { max-width: 670px; font-size: 14px; margin-bottom: 30px; }
+.brand-logo-showcase, .brand-og-showcase { margin: 0 0 25px; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--panel); }
+.brand-logo-showcase img { display: block; width: min(100%, 720px); height: auto; margin: 30px auto; }
+.brand-og-showcase img { display: block; width: 100%; height: auto; }
+.brand-section figcaption { color: var(--muted); padding: 14px 20px; border-top: 1px solid var(--line); font: 10px/1.6 Consolas, monospace; }
+.brand-downloads { gap: 12px; margin-top: 30px; }
 code { color: var(--secondary); background: var(--soft); padding: 2px 5px; border-radius: 3px; font-size: .9em; }
 #guide-launcher { position: fixed; bottom: 24px; right: 3%; display: flex; align-items: center; gap: 13px; padding: 12px 17px; background: var(--panel-raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 40px #0003; font-size: 12px; text-align: left; z-index: 5; }
 #guide-launcher:hover { border-color: var(--accent); }

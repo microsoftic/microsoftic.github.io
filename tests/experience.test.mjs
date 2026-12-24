@@ -65,3 +65,33 @@ test("all four published routes include static content, agent context, and valid
   }
   assert.match(await readFile("dist/llms.txt", "utf8"), /not an AI model/i);
 });
+
+test("every page shares the real OG image with matching dimensions and page-specific metadata", async () => {
+  for (const route of ["index.html", "projects.html", "lab.html", "about.html"]) {
+    const html = await readFile(`dist/${route}`, "utf8");
+    const imageUrl = html.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
+    assert.ok(imageUrl);
+    const image = new URL(imageUrl);
+    assert.equal(image.origin, "https://microsoftic.github.io");
+    const png = await readFile(`dist${image.pathname}`);
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    const width = Number(html.match(/property="og:image:width" content="(\d+)"/)?.[1]);
+    const height = Number(html.match(/property="og:image:height" content="(\d+)"/)?.[1]);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+    assert.deepEqual([width, height], [png.readUInt32BE(16), png.readUInt32BE(20)]);
+    assert.equal(html.match(/name="twitter:image" content="([^"]+)"/)?.[1], imageUrl);
+    assert.match(html, /name="twitter:card" content="summary_large_image"/);
+    assert.equal(html.match(/property="og:url" content="([^"]+)"/)?.[1], `https://microsoftic.github.io/${route}`);
+    assert.equal(html.match(/property="og:title" content="([^"]+)"/)?.[1], html.match(/<title>([^<]+)<\/title>/)?.[1]);
+    assert.match(html, /property="og:image:alt" content="[^"]+"/);
+  }
+});
+
+test("team purpose and independent affiliation are present for humans and agents", async () => {
+  const html = await readFile("dist/about.html", "utf8");
+  assert.match(html, /id="team"/);
+  const agent = html.match(/<pre id="agent-content">([\s\S]*?)<\/pre>/)?.[1];
+  assert.match(agent, /Microsoftic team/);
+  assert.match(agent, /Windows, WSL, and GitHub/);
+  assert.match(agent, /not affiliated with, sponsored by, or endorsed by Microsoft/);
+});

@@ -9,7 +9,7 @@ const pages = [
   { id: "home", path: "index.html", title: "The open observatory", description: "Independent ideas, useful software, and a growing constellation of public Microsoftic projects." },
   { id: "projects", path: "projects.html", title: "Project directory", description: "Automatically discover and search public Microsoftic GitHub Pages websites." },
   { id: "lab", path: "lab.html", title: "The lab", description: "Explore an interactive 3D constellation and personalize your Microsoftic experience." },
-  { id: "about", path: "about.html", title: "Behind the observatory", description: "How the Microsoftic observatory discovers projects, supports agents, and protects your preferences." }
+  { id: "about", path: "about.html", title: "The Microsoftic team", description: "Meet the independent Microsoftic team building useful features and workflows around Windows, WSL, and GitHub. Not affiliated with Microsoft." }
 ];
 const template = await readFile("public/template.html", "utf8");
 const escape = text => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
