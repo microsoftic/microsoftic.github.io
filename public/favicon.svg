@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="18" fill="#172322"/>
-  <path d="M15 17h15v15H15zm19 0h15v15H34zM15 36h15v15H15zm19 0h15v15H34z" fill="#c6f17b"/>
+  <rect width="64" height="64" rx="15" fill="#101616"/>
+  <text x="10" y="46" font-family="Georgia,serif" font-size="48" font-style="italic" fill="#ff9a68">m</text>
+  <circle cx="53" cy="16" r="4" fill="#ff9a68"/>
 </svg>

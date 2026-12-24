@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { discoverProjects } from "../dist/assets/discovery.js";
+import { discoverProjects, loadCatalog } from "../dist/assets/discovery.js";
 
 function repo(name, hasPages = true) {
   return {
@@ -40,4 +40,47 @@ test("returns an empty list when no repository has Pages enabled", async () => {
 test("repository names do not resolve inherited custom-domain properties", async () => {
   const [project] = await discoverProjects(async () => Response.json([repo("constructor")]));
   assert.equal(project.siteUrl, "https://microsoftic.github.io/constructor/");
+});
+
+test("never publishes private repositories even if an authenticated response includes one", async () => {
+  const projects = await discoverProjects(async () => Response.json([{ ...repo("private-project"), private: true }]));
+  assert.deepEqual(projects, []);
+});
+
+test("falls back to a timestamped public snapshot and preserves the live error", async () => {
+  const snapshot = {
+    generatedAt: "2026-12-24T00:00:00Z",
+    projects: [{
+      name: "public-site", description: null,
+      repositoryUrl: "https://github.com/microsoftic/public-site",
+      siteUrl: "https://microsoftic.github.io/public-site/",
+      updatedAt: "2026-12-23T00:00:00Z"
+    }]
+  };
+  const result = await loadCatalog(async url => url === "api/projects.json"
+    ? Response.json(snapshot)
+    : new Response(null, { status: 429 }));
+  assert.equal(result.source, "snapshot");
+  assert.equal(result.generatedAt, snapshot.generatedAt);
+  assert.equal(result.projects[0].name, "public-site");
+  assert.match(result.warning, /rate limit/i);
+});
+
+test("a successful empty live result is not replaced by an outdated snapshot", async () => {
+  let requests = 0;
+  const result = await loadCatalog(async () => { requests++; return Response.json([]); });
+  assert.equal(result.source, "live");
+  assert.deepEqual(result.projects, []);
+  assert.equal(requests, 1);
+});
+
+test("an unavailable or unsafe snapshot fails explicitly", async () => {
+  for (const snapshot of [
+    { generatedAt: null, projects: [] },
+    { generatedAt: "2026-12-24T00:00:00Z", projects: [{ name: "bad", description: null, repositoryUrl: "https://github.com/microsoftic/bad", siteUrl: "javascript:alert(1)", updatedAt: "2026-12-24T00:00:00Z" }] }
+  ]) {
+    await assert.rejects(loadCatalog(async url => url === "api/projects.json"
+      ? Response.json(snapshot)
+      : new Response(null, { status: 503 })), /503.*snapshot/i);
+  }
 });

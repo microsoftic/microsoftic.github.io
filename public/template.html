@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="midnight" data-mode="human">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="#101616">
+  <title>{{title}} / Microsoftic</title>
+  <link rel="canonical" href="https://microsoftic.github.io/{{path}}">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body data-page="{{page}}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Microsoftic home">
+      <span class="brand-mark" aria-hidden="true">m<span>˙</span></span>microsoftic<span class="brand-suffix">/</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="index.html" data-nav="home">Overview</a>
+      <a href="projects.html" data-nav="projects">Projects</a>
+      <a href="lab.html" data-nav="lab">The lab <span class="tiny-dot"></span></a>
+      <a href="about.html" data-nav="about">About</a>
+    </nav>
+    <div class="header-tools">
+      <div class="mode-switch" role="group" aria-label="Reading mode">
+        <button type="button" data-mode-choice="human" aria-pressed="true">Human</button>
+        <button type="button" data-mode-choice="agent" aria-pressed="false">Agent</button>
+      </div>
+      <label class="theme-control"><span class="sr-only">Color theme</span>
+        <select id="theme" aria-label="Color theme">
+          <option value="midnight">◐ Midnight</option>
+          <option value="porcelain">◑ Porcelain</option>
+          <option value="aurora">◒ Aurora</option>
+        </select>
+      </label>
+      <button class="command-button" data-open-guide type="button" aria-label="Open ATLAS guide">⌘ <span>K</span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="human-view">{{content}}</div>
+    <section id="agent-view" class="agent-view" aria-label="Agent-readable page" hidden>
+      <div class="agent-heading"><div><p class="eyebrow">LESS INTERFACE. MORE CONTEXT.</p><h1>Agent interface<span>.</span></h1></div><span class="tag">TEXT / MARKDOWN</span></div>
+      <p class="muted">The same essentials, without the visual layer. Live project metadata is included below.</p>
+      <div class="button-row"><button type="button" id="copy-context" class="button primary">Copy context ↗</button><button type="button" id="download-projects" class="button">Download projects.json ↓</button><a class="button" href="llms.txt">llms.txt ↗</a></div>
+      <p id="agent-feedback" role="status" class="status"></p>
+      <pre id="agent-content">{{agent}}</pre>
+    </section>
+    <noscript><p class="notice">Live discovery, themes, and the 3D lab need JavaScript. You can still navigate these pages, read <a href="llms.txt">llms.txt</a>, or explore <a href="https://github.com/microsoftic">our GitHub repositories</a>.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="./">microsoftic<span class="brand-suffix">/</span></a>
+    <span>Independent ideas. Open possibilities.</span>
+    <div><a href="https://github.com/microsoftic">GitHub ↗</a><a href="llms.txt">For agents ↗</a><span>© <span id="year">2026</span> Microsoftic</span></div>
+  </footer>
+  <button type="button" id="guide-launcher" data-open-guide aria-label="Open ATLAS guide"><span class="guide-orb" aria-hidden="true">✳</span><span>Ask ATLAS<small>YOUR LOCAL GUIDE</small></span><span aria-hidden="true">↗</span></button>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-header"><span class="guide-orb" aria-hidden="true">✳</span><div><h2 id="guide-title">ATLAS</h2><p>Local guide · not generative AI</p></div><button type="button" id="close-guide" aria-label="Close guide">×</button></div>
+    <div id="guide-messages" role="log" aria-live="polite"><p class="guide-reply">Welcome to the observatory. I can find projects, change your theme, and switch perspectives. Everything runs in your browser.</p></div>
+    <div class="guide-suggestions"><button type="button" data-command="projects">Explore projects</button><button type="button" data-command="theme aurora">Try Aurora</button><button type="button" data-command="help">What can you do?</button></div>
+    <form id="guide-form"><label class="sr-only" for="guide-input">Command for ATLAS</label><input id="guide-input" placeholder="Try “find wsl” or “agent mode”" autocomplete="off" maxlength="200"><button type="submit" aria-label="Send command">↗</button></form>
+    <p class="guide-privacy">No model. No messages sent. Just useful shortcuts.</p>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

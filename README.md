@@ -1,52 +1,126 @@
-# Microsoftic project directory
+# Microsoftic / The open observatory
 
-The organization website at <https://microsoftic.github.io/> lists public Microsoftic repositories with GitHub Pages enabled. It fetches GitHub's organization repository API whenever a visitor opens the site, so new project sites appear automatically without changes or redeployment here.
+A multipage home for public Microsoftic projects at **https://microsoftic.github.io/**. An original control-room-inspired experience with a real interactive 3D constellation, three themes, Human/Agent reading modes, and automatic project discovery.
 
-## Publishing
+## Explore
 
-1. Push this repository to `microsoftic/microsoftic.github.io` on the `main` branch.
-2. In that repository, select **Settings → Pages → Build and deployment → Source: GitHub Actions**. The first deployment may require an administrator to enable Pages and approve the `github-pages` environment.
-3. Run **Actions → Deploy organization site → Run workflow** if the first push ran before Pages was enabled. Subsequent pushes to `main` deploy automatically.
+| Page | What it does |
+| --- | --- |
+| Overview (`index.html`) | Interactive 3D hero, the first three directory entries alphabetically, and links into the experience |
+| Projects (`projects.html`) | All discovered sites, description search, alphabetical/recently-updated sorting, and manual refresh |
+| The lab (`lab.html`) | Drag to rotate a three-dimensional point field, pause, adjust speed/density/perspective, reset, and preview themes |
+| About (`about.html`) | Discovery behavior, Agent mode, ATLAS commands, and privacy/accessibility notes |
 
-Each project repository must independently enable and successfully deploy GitHub Pages. The directory discovers Pages-enabled repositories; it does not create, deploy, or verify those sites. Pages must be available under the organization's GitHub plan and settings.
+### Themes and motion
 
-By default, links use `https://microsoftic.github.io/<repository-name>/`. For a project with a different Pages address, add a repository-name-to-URL entry in `customDomains` in `src/discovery.ts` and redeploy. GitHub's public repository listing does not reliably expose the actual Pages custom domain, and the repository homepage field can point to an unrelated website.
+Choose **Midnight**, **Porcelain** (light), or **Aurora** in the header or the lab. Theme and mode preferences are saved in local storage, not sent to a service. If storage is blocked, the page still works and reports that preferences cannot be saved.
 
-## Local development
+The 3D scene uses actual 3D coordinates and perspective projection onto a canvas, not a pre-rendered video. Drag to rotate. Animation stops in background tabs and Agent mode, and starts paused for reduced-motion preferences. No WebGL, external assets, or graphics dependency is needed.
 
-Requires Node.js 20 or later.
+### Human and Agent modes
+
+- **Human:** visual pages, interactive scene, directory, and the local guide.
+- **Agent:** page content as plain Markdown, current project metadata, a copy-context action, and a JSON download.
+- Explicit `?mode=agent` or `?mode=human` overrides the saved preference. Mode is not inferred from user-agent strings.
+- [`llms.txt`](https://microsoftic.github.io/llms.txt) and [`api/projects.json`](https://microsoftic.github.io/api/projects.json) are static resources for clients that do not execute JavaScript. After the snapshot step, `llms.txt` also includes the discovered projects.
+
+### ATLAS local guide
+
+An original, command-based assistant. Open it using the corner button or **Ctrl/⌘ K**. It is not generative AI, a fictional-character recreation, or a celebrity impersonation. No messages leave the browser.
+
+Supported commands:
+
+```text
+find wsl
+search container
+theme midnight
+theme porcelain
+theme aurora
+agent mode
+human mode
+projects
+lab
+about
+home
+help
+```
+
+Project matches link directly to their websites. Navigation commands provide an explicit link rather than unexpectedly navigating away.
+
+## Automatic project discovery
+
+1. Enable and deploy GitHub Pages in a **public** repository owned by `microsoftic`.
+2. The browser requests every page of GitHub's public organization repository listing, includes repositories where `has_pages` is true, and excludes this directory.
+3. Newly enabled sites appear on the next visit or when **Refresh** is selected. There is no manual project list to maintain.
+4. An hourly GitHub Actions workflow also builds a public, timestamped JSON snapshot. If the live API is unavailable or rate-limited, the interface explicitly shows the snapshot and its age. If neither source works, a visible error and retry control are shown.
+
+GitHub schedules can be delayed; scheduled workflows only run from the default branch and may be disabled in inactive public repositories. Live browser discovery still works without the scheduled snapshot.
+
+**Important:** this directory does not enable Pages, publish another repository, verify deployment health, or expose private repositories. GitHub's `has_pages` flag means Pages is enabled, not that a successful deployment exists.
+
+Default links are `https://microsoftic.github.io/<repository-name>/`. For custom-domain exceptions, configure `customDomains` in `src/discovery.ts`. The public repository listing cannot reliably identify a Pages custom domain; the repository homepage may point to something else. A redirect at the default Pages address may already handle your custom domain.
+
+## Develop
+
+Requires **Node.js 20+** and npm.
 
 ```powershell
 npm ci
 npm start
 ```
 
-Open <http://127.0.0.1:8080/>. The local server fetches real public GitHub data; stop it with Ctrl+C.
+Open **http://127.0.0.1:8080/**. Stop the local server with Ctrl+C. Source changes require rebuilding/restarting; this is a minimal static preview, not a hot-reload server.
+
+If that port is in use, set `$env:PORT = "8097"` before starting and open that port instead.
 
 ```powershell
 npm run typecheck
 npm test
 npm run build
+npm run snapshot
 ```
 
-The build produces a static site in `dist/`; it can be hosted on GitHub Pages without a backend. The workflow tests the build before deployment.
+`npm test` builds all pages and runs the discovery, snapshot, search, guide-command, preference, 3D geometry, and published-route regressions. `npm run snapshot` is an optional **network** step after building and must succeed before publishing the fallback snapshot. Tests themselves use mocked API responses and do not require GitHub access. A normal build deliberately writes an unavailable placeholder snapshot (`generatedAt: null`), never fabricated project data.
 
-## How discovery works
+On machines that require the Microsoft npm mirror:
 
-- The browser requests `GET /orgs/microsoftic/repos?type=public&per_page=100`, following all result pages.
-- Only repositories with `has_pages: true` are shown; the directory repository itself is excluded. Descriptions and repository links come from GitHub.
-- GitHub's Pages flag means Pages is enabled, not that a deployment is healthy. A newly enabled or failed site may appear before it works.
-- Requests are unauthenticated and subject to GitHub's per-IP rate limits. Errors are displayed with a retry button and a link to the organization. No token is stored in the browser or repository. Visitors need access to GitHub's API.
-- This public directory must not list private repository details. GitHub Pages itself is publicly accessible.
+```powershell
+npm ci --registry=https://packagefeedproxy.microsoft.io/npm/
+```
 
-## Project layout
+## Publish to GitHub Pages
+
+Origin: **https://github.com/microsoftic/microsoftic.github.io**.
+
+1. Develop on `dev`, then promote the verified changes to `main`.
+2. Push `main` and select **Settings → Pages → Source: GitHub Actions**.
+3. If necessary, run **Actions → Deploy organization site → Run workflow** on `main` after enabling Pages.
+4. Approve the `github-pages` environment if your organization requires it.
+
+The workflow builds and tests on pull requests, then builds, refreshes the snapshot, and deploys on `main` pushes, manual runs on `main`, and the hourly schedule. A failed discovery/snapshot job fails visibly instead of publishing an empty replacement catalog.
+
+The workflow's normal `GITHUB_TOKEN` is sufficient; it is used only server-side for public repository discovery. **Never add tokens to browser code, HTML, or committed data.** Generated content contains only public metadata.
+
+## Structure
 
 | Path | Purpose |
 | --- | --- |
-| `public/` | HTML, styles, and favicon copied to the deployed site |
-| `src/` | TypeScript discovery and interface |
-| `tests/` | Discovery regression tests |
-| `scripts/` | Build and local preview scripts |
-| `.github/workflows/pages.yml` | GitHub Actions build and Pages deployment |
+| `public/template.html` | Shared accessible shell and Human/Agent controls |
+| `public/pages/` | Four pages of static HTML content |
+| `public/style.css` | Responsive layouts and theme variables |
+| `src/app.ts` | Preferences, discovery rendering, Agent exports, page wiring |
+| `src/discovery.ts` | Paginated public API discovery and validated snapshot fallback |
+| `src/scene.ts` | Three-dimensional geometry, projection, motion, and lab controls |
+| `src/guide.ts` | ATLAS command parsing and guide UI |
+| `scripts/build.mjs` | Generates physical HTML routes, static agent text, and discovery placeholder |
+| `scripts/snapshot.mjs` | Publishes public metadata to JSON and `llms.txt` |
+| `tests/` | Focused automated regressions |
+| `dist/` | Generated static site; ignored by Git |
 
-The site uses a Google Fonts stylesheet; browsers can fall back to system fonts if it is blocked.
+Generated output in `dist/` is disposable; `npm run build` recreates it. Dependencies, coverage, caches, logs, and local `.env` files are also ignored. Keep `package-lock.json` committed so installs remain reproducible.
+
+See [architecture notes](docs/ARCHITECTURE.md) for data flow and implementation details.
+
+## Privacy and accessibility
+
+No analytics, chat backend, external fonts, trackers, or login. GitHub receives public API requests; hosting services may retain normal access logs. Preferences stay in local storage. All project strings are rendered as text, not injected as HTML. The guide supports native dialog keyboard behavior, the pages provide skip navigation and labeled controls, and motion can be paused.

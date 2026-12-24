@@ -3,6 +3,10 @@ name: Deploy organization site
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main, dev]
+  schedule:
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,11 +27,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run snapshot
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

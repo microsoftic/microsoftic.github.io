@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 
 const root = resolve("dist");
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+const port = Number(process.env.PORT ?? 8080);
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json", ".txt": "text/plain", ".xml": "application/xml" };
 
 createServer(async (request, response) => {
   try {
@@ -25,4 +26,4 @@ createServer(async (request, response) => {
     console.error(error);
     response.writeHead(500).end("Unable to serve file");
   }
-}).listen(8080, "127.0.0.1", () => console.log("Site available at http://127.0.0.1:8080/"));
+}).listen(port, "127.0.0.1", () => console.log(`Site available at http://127.0.0.1:${port}/`));
