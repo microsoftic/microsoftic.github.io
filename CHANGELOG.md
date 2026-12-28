@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Changed
+- Added five new themes for eight in total, removed the header's outer box, and made the compass and wordmark transparent and borderless. The connected map now rotates continuously and section content zooms through 3D perspective on scroll.
+- Published extension-free page URLs with legacy `.html` compatibility and preserved query strings and section links.
 - Introduced an original blue/cyan/violet glass design with frosted navigation, rounded surfaces, and dimensional gradient icon, logo, favicons, and social artwork. Removed the About artwork gallery while retaining social-sharing metadata.
 - Reframed Microsoftic around “Intelligence, made useful”: a team building AI applications, solutions, products, SDKs, and tools, with a clear long-term vision and honest distinction between ambition and published work.
 - Replaced separate boxed scenes and world-selection branding with one continuous, scroll-linked 3D network across all pages. Every point opens a real section or automatically discovered project.

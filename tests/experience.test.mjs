@@ -3,11 +3,11 @@ import test from "node:test";
 import { readFile, access } from "node:fs/promises";
 import { filterProjects, projectsMarkdown } from "../dist/assets/catalog.js";
 import { parseCommand } from "../dist/assets/guide.js";
-import { Preferences } from "../dist/assets/preferences.js";
+import { Preferences, themes, isTheme } from "../dist/assets/preferences.js";
 import { projectPoint, focusForPoint, approachAngle } from "../dist/assets/scene.js";
 import { buildNetwork, pointForNode, isSectionNode } from "../dist/assets/network.js";
 import { pagePath } from "../dist/assets/navigation.js";
-import { travelProgress, sectionTravel } from "../dist/assets/motion.js";
+import { travelProgress, sectionTravel, sectionPose } from "../dist/assets/motion.js";
 
 const projects = [
   { name: "alpha", description: "Container tools", updatedAt: "2026-01-01T00:00:00Z", repositoryUrl: "https://github.com/microsoftic/alpha", siteUrl: "https://microsoftic.github.io/alpha/" },
@@ -27,15 +27,15 @@ test("Microsoftic navigator only parses supported local actions, preserving proj
   assert.deepEqual(parseCommand("  theme Aurora "), { kind: "theme", theme: "aurora" });
   assert.deepEqual(parseCommand("find WSL Desktop"), { kind: "find", query: "WSL Desktop" });
   assert.deepEqual(parseCommand("agent mode"), { kind: "mode", mode: "agent" });
-  assert.deepEqual(parseCommand("lab"), { kind: "page", path: "lab.html" });
-  assert.deepEqual(parseCommand("connections"), { kind: "page", path: "lab.html" });
-  assert.deepEqual(parseCommand("vision"), { kind: "page", path: "about.html#vision" });
+  assert.deepEqual(parseCommand("lab"), { kind: "page", path: "/connections/" });
+  assert.deepEqual(parseCommand("connections"), { kind: "page", path: "/connections/" });
+  assert.deepEqual(parseCommand("vision"), { kind: "page", path: "/about/#vision" });
   assert.deepEqual(parseCommand("constructor"), { kind: "help" });
   assert.deepEqual(parseCommand("https://unrelated.example"), { kind: "help" });
 });
 
 test("network points represent only actual sections and all projects, with stable positions after discovery", () => {
-  const section = { id: "section:home:vision", label: "Vision", href: "index.html#vision", kind: "section" };
+  const section = { id: "section:home:vision", label: "Vision", href: "/#vision", kind: "section" };
   const initial = buildNetwork([section, section], projects.slice(0, 1));
   assert.equal(initial.length, 2);
   const expanded = buildNetwork([section], projects);
@@ -62,6 +62,10 @@ test("each section has its own visible parallax range rather than only document-
   assert.equal(sectionTravel(-400, 800), -1);
   assert.ok((sectionTravel(650, 800) - sectionTravel(350, 800)) * 64 > 30);
   assert.ok(Number.isFinite(sectionTravel(0, 0)));
+  assert.ok(sectionPose(0).depth === 0);
+  assert.equal(sectionPose(-1).depth, sectionPose(1).depth);
+  assert.ok(sectionPose(1).depth < 0);
+  assert.equal(sectionPose(2).depth, sectionPose(1).depth);
 });
 
 test("section camera targets bring every actual node forward and take the short angular path", () => {
@@ -77,8 +81,10 @@ test("section camera targets bring every actual node forward and take the short 
 });
 
 test("enhanced navigation only accepts published site paths", () => {
-  assert.equal(pagePath("/"), "index.html");
-  assert.equal(pagePath("/about.html"), "about.html");
+  assert.equal(pagePath("/"), "/");
+  assert.equal(pagePath("/about.html"), "/about/");
+  assert.equal(pagePath("/connections"), "/connections/");
+  assert.equal(pagePath("/projects/index.html"), "/projects/");
   for (const path of ["/assets/app.js", "/api/projects.json", "/other/index.html", "/constructor", "/com.wslc.desktop/"]) assert.equal(pagePath(path), undefined);
 });
 
@@ -100,8 +106,8 @@ test("constellation points lie in 3D space and projection varies with depth and 
 });
 
 test("all four published routes include static content, agent context, and valid local links", async () => {
-  for (const path of ["index.html", "projects.html", "lab.html", "about.html"]) {
-    const html = await readFile(`dist/${path}`, "utf8");
+  for (const path of ["/", "/projects/", "/connections/", "/about/"]) {
+    const html = await readFile(`dist${path}index.html`, "utf8");
     assert.doesNotMatch(html, /\{\{\w+\}\}/);
     assert.match(html, /id="human-view"/);
     assert.match(html, /id="agent-content"/);
@@ -116,7 +122,7 @@ test("all four published routes include static content, agent context, and valid
       const link = match[1];
       if (/^(https?:|#)/.test(link)) continue;
       const local = link.split(/[?#]/)[0];
-      await access(`dist/${local}`);
+      await access(`dist${local}${local.endsWith("/") ? "index.html" : ""}`);
     }
   }
   assert.match(await readFile("dist/llms.txt", "utf8"), /not an AI model/i);
@@ -132,7 +138,7 @@ test("all semantic map destinations resolve and static section links work withou
   for (const section of sections) {
     assert.equal(isSectionNode(section), true);
     const [page, id] = section.href.split("#");
-    const target = await readFile(`dist/${page}`, "utf8");
+    const target = await readFile(`dist${page}index.html`, "utf8");
     assert.ok(target.includes(`id="${id}"`), section.href);
     assert.ok(html.includes(`href="${section.href}"`));
     assert.ok(agent.includes(new URL(section.href, "https://microsoftic.github.io/").href));
@@ -143,8 +149,8 @@ test("all semantic map destinations resolve and static section links work withou
   assert.match(await readFile("dist/icons/LICENSE.txt", "utf8"), /MIT License/);
 });
 test("every page shares the real OG image with matching dimensions and page-specific metadata", async () => {
-  for (const route of ["index.html", "projects.html", "lab.html", "about.html"]) {
-    const html = await readFile(`dist/${route}`, "utf8");
+  for (const route of ["/", "/projects/", "/connections/", "/about/"]) {
+    const html = await readFile(`dist${route}index.html`, "utf8");
     const imageUrl = html.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
     assert.ok(imageUrl);
     const image = new URL(imageUrl);
@@ -157,9 +163,27 @@ test("every page shares the real OG image with matching dimensions and page-spec
     assert.deepEqual([width, height], [png.readUInt32BE(16), png.readUInt32BE(20)]);
     assert.equal(html.match(/name="twitter:image" content="([^"]+)"/)?.[1], imageUrl);
     assert.match(html, /name="twitter:card" content="summary_large_image"/);
-    assert.equal(html.match(/property="og:url" content="([^"]+)"/)?.[1], `https://microsoftic.github.io/${route}`);
+    assert.equal(html.match(/property="og:url" content="([^"]+)"/)?.[1], `https://microsoftic.github.io${route}`);
     assert.equal(html.match(/property="og:title" content="([^"]+)"/)?.[1], html.match(/<title>([^<]+)<\/title>/)?.[1]);
     assert.match(html, /property="og:image:alt" content="[^"]+"/);
+  }
+});
+
+test("all eight themes are available in the header and Connections page", async () => {
+  assert.equal(themes.length, 8);
+  const html = await readFile("dist/connections/index.html", "utf8");
+  for (const theme of themes) {
+    assert.equal(isTheme(theme), true);
+    assert.ok(html.includes(`<option value="${theme}">`));
+    assert.ok(html.includes(`data-theme-choice="${theme}"`));
+  }
+});
+
+test("legacy pages are compatibility copies with clean canonical URLs", async () => {
+  for (const [legacy, canonical] of [["projects.html", "/projects/"], ["lab.html", "/connections/"], ["about.html", "/about/"]]) {
+    const html = await readFile(`dist/${legacy}`, "utf8");
+    assert.ok(html.includes(`<link rel="canonical" href="https://microsoftic.github.io${canonical}">`));
+    assert.equal(html, await readFile(`dist${canonical}index.html`, "utf8"));
   }
 });
 

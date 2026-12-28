@@ -23,7 +23,7 @@ export function initializeMotion(preferences: Preferences): void {
   let pending = 0;
 
   function prepareSections(): void {
-    for (const section of document.querySelectorAll<HTMLElement>("#human-view [data-map-label]")) {
+    for (const section of Array.from(document.querySelectorAll<HTMLElement>("#human-view [data-map-label]"))) {
       let layer: HTMLDivElement | undefined;
       for (const child of Array.from(section.children)) {
         if (child.matches(".depth-layer, [data-map-label]") || child.querySelector("[data-map-label]")) {

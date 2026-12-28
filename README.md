@@ -8,16 +8,18 @@ The content distinguishes long-term direction from released work: capability are
 
 | Page | What it does |
 | --- | --- |
-| Overview (`index.html`) | Purpose, big-picture vision, four capability areas, building principles, and the first three discovered projects |
-| Projects (`projects.html`) | All discovered sites, description search, alphabetical/recently-updated sorting, and manual refresh |
-| Connections (`lab.html`) | Accessible section index, how the shared map works, motion/perspective controls, and themes |
-| Team & vision (`about.html`) | Team purpose, long-term ambition, AI/developer focus, principles, contribution paths, discovery, and privacy; no artwork gallery |
+| Overview (`/`) | Purpose, big-picture vision, four capability areas, building principles, and the first three discovered projects |
+| Projects (`/projects/`) | All discovered sites, description search, alphabetical/recently-updated sorting, and manual refresh |
+| Connections (`/connections/`) | Accessible section index, how the shared map works, motion/perspective controls, and themes |
+| Team & vision (`/about/`) | Team purpose, long-term ambition, AI/developer focus, principles, contribution paths, discovery, and privacy; no artwork gallery |
+
+Each route has a physical directory index for GitHub Pages. Old `.html` bookmarks remain available as compatibility pages; JavaScript replaces their URL with the clean route while preserving query strings and fragments.
 
 ## Brand identity and sharing
 
 Microsoftic builds toward connected AI experiences and reusable foundations around Microsoft products and platforms. About highlights our actual public WSL Desktop project and clearly states that Microsoftic is not affiliated with, sponsored by, or endorsed by Microsoft. No member biographies, customers, partnerships, release counts, or SDK launches are invented.
 
-The original **four-horizon compass** uses four offset kite-shaped panels in azure, turquoise, violet, and rose around an open center. A beveled blue glass tile, dimensional shadows, and luminous gradients give the icon its own app-like identity, distinct from Microsoft's upright four-square window. The wordmark reads **Microsoftic / Ideas into impact** and the social cover says **Intelligence, made useful**. Original artwork is not a guarantee of trademark clearance.
+The original **four-horizon compass** uses four offset kite-shaped panels in azure, turquoise, violet, and rose around an open center. Dimensional shadows and luminous gradients create a borderless mark with no background, distinct from Microsoft's upright four-square window. The transparent wordmark reads **Microsoftic / Ideas into impact** and the social cover says **Intelligence, made useful**. Original artwork is not a guarantee of trademark clearance.
 
 The desktop, code, and grid symbols are Microsoft's **Fluent UI System Icons**, not Microsoft product logos. They are vendored locally in [`public/icons/fluent.svg`](public/icons/fluent.svg), with exact upstream path geometry and `currentColor` fills. See the [upstream project](https://github.com/microsoft/fluentui-system-icons) and included [MIT license and attribution](public/icons/LICENSE.txt). Their use does not imply affiliation.
 
@@ -38,9 +40,9 @@ Every built page includes its own Open Graph title, description, canonical URL, 
 
 ## Themes and motion
 
-Choose **Midnight** (blue glass), **Porcelain** (frosted light), or **Aurora** (cyan/violet) in the header or Connections page. The original Microsoftic design combines Windows-inspired acrylic depth with iOS-inspired rounded glass surfaces, using system fonts, translucent navigation, soft lighting, and gradient controls rather than copying an operating-system interface. Theme, mode, and global motion preferences stay in local storage. If storage is blocked, the page still works and reports that settings cannot be saved.
+Choose **Midnight, Porcelain, Aurora, Graphite, Glacier, Rose, Amethyst, or Sunrise** in the header or Connections page. Microsoftic combines an unboxed header, system fonts, soft lighting, and iOS-inspired glass surfaces into its own design. Theme, mode, and global motion preferences stay in local storage. If storage is blocked, the page still works and reports that settings cannot be saved.
 
-**One persistent 3D network** accompanies the whole application, not separate boxed animations. Each section has its own scroll-linked travel: headings, eyebrows, and copy move at different depths as they enter the viewport. The camera turns toward the current section's actual point, bringing it to the front above the brand icon rather than only changing its label. Ambient orbit remains gentle so the current connection stays legible. Every point links to a real section or discovered project. Section nodes are generated from `id` and `data-map-label` on page fragments; add a labeled section and it joins the map automatically. Project nodes use the existing discovery catalog. Stable identifier-based positions prevent new projects from rearranging existing points.
+**One persistent 3D network** accompanies the whole application, not separate boxed animations. Section content moves through perspective depth, zooming in as it enters and out as it leaves. The camera turns toward the current section's actual point, then continues rotating around the network. Every point links to a real section or discovered project. Section nodes are generated from `id` and `data-map-label` on page fragments; add a labeled section and it joins the map automatically. Project nodes use the existing discovery catalog. Stable identifier-based positions prevent new projects from rearranging existing points.
 
 Internal navigation progressively loads the four physical routes while preserving the same canvas, rotation, controls, theme, catalog, and navigator. Back/forward navigation and section links work; without JavaScript, the physical pages still load normally. A failed enhanced navigation explicitly falls back to a normal page load.
 
@@ -67,6 +69,11 @@ search container
 theme midnight
 theme porcelain
 theme aurora
+theme graphite
+theme glacier
+theme rose
+theme amethyst
+theme sunrise
 agent mode
 human mode
 projects

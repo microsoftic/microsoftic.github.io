@@ -57,7 +57,7 @@ test("falls back to a timestamped public snapshot and preserves the live error",
       updatedAt: "2026-12-23T00:00:00Z"
     }]
   };
-  const result = await loadCatalog(async url => url === "api/projects.json"
+  const result = await loadCatalog(async url => url === "/api/projects.json"
     ? Response.json(snapshot)
     : new Response(null, { status: 429 }));
   assert.equal(result.source, "snapshot");
@@ -79,7 +79,7 @@ test("an unavailable or unsafe snapshot fails explicitly", async () => {
     { generatedAt: null, projects: [] },
     { generatedAt: "2026-12-24T00:00:00Z", projects: [{ name: "bad", description: null, repositoryUrl: "https://github.com/microsoftic/bad", siteUrl: "javascript:alert(1)", updatedAt: "2026-12-24T00:00:00Z" }] }
   ]) {
-    await assert.rejects(loadCatalog(async url => url === "api/projects.json"
+    await assert.rejects(loadCatalog(async url => url === "/api/projects.json"
       ? Response.json(snapshot)
       : new Response(null, { status: 503 })), /503.*snapshot/i);
   }
