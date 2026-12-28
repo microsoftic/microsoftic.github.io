@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Microsoftic glass compass</title>
+  <defs>
+    <linearGradient id="blue" x2=".8" y2="1"><stop stop-color="#dcf7ff"/><stop offset=".45" stop-color="#79d3ff"/><stop offset="1" stop-color="#3e7bef"/></linearGradient>
+    <linearGradient id="teal" x2=".8" y2="1"><stop stop-color="#d5fffa"/><stop offset=".5" stop-color="#6fefdf"/><stop offset="1" stop-color="#20adca"/></linearGradient>
+    <linearGradient id="violet" x2=".6" y2="1"><stop stop-color="#f0ddff"/><stop offset=".5" stop-color="#c1a4ff"/><stop offset="1" stop-color="#7654dc"/></linearGradient>
+    <linearGradient id="rose" x2=".8" y2="1"><stop stop-color="#ffe4fd"/><stop offset=".5" stop-color="#eda2eb"/><stop offset="1" stop-color="#bd62d8"/></linearGradient>
+    <filter id="lift" x="-.4" y="-.4" width="1.8" height="1.9"><feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#020d35" flood-opacity=".65"/></filter>
+  </defs>
+  <g transform="translate(6 4) scale(.88)" filter="url(#lift)">
+    <path d="M48 4 60 32 44 48 32 32Z" fill="url(#blue)"/>
+    <path d="M64 34 96 48 68 62 52 46Z" fill="url(#teal)"/>
+    <path d="M56 54 68 70 48 96 36 68Z" fill="url(#violet)"/>
+    <path d="M28 38 44 56 30 70 4 52Z" fill="url(#rose)"/>
+  </g>
+</svg>

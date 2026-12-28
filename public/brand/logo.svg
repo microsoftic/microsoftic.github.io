@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="280" viewBox="0 0 1008 280">
+  <title>Microsoftic / Ideas into impact</title>
+  <defs>
+    <linearGradient id="type" x2=".8" y2="1"><stop stop-color="#2876df"/><stop offset=".55" stop-color="#6258c9"/><stop offset="1" stop-color="#aa47a7"/></linearGradient>
+  </defs>
+  <image href="mark.svg" x="34" y="34" width="212" height="212"/>
+  <text x="282" y="154" fill="url(#type)" font-family="Segoe UI, sans-serif" font-size="96" font-weight="650" letter-spacing="-5">microsoftic</text>
+  <text x="289" y="202" fill="#657ea8" font-family="Segoe UI, sans-serif" font-size="15" font-weight="600" letter-spacing="6">IDEAS INTO IMPACT</text>
+</svg>

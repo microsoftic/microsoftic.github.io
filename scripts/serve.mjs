@@ -1,14 +1,21 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
+import { pagePath } from "../dist/assets/site.js";
 
 const root = resolve("dist");
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+const port = Number(process.env.PORT ?? 8080);
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".txt": "text/plain", ".xml": "application/xml" };
 
 createServer(async (request, response) => {
   try {
     const url = new URL(request.url ?? "/", "http://localhost");
-    const pathname = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
+    const route = pagePath(url.pathname);
+    if (route && url.pathname !== route) {
+      response.writeHead(308, { Location: `${route}${url.search}` }).end();
+      return;
+    }
+    const pathname = route ? `${route}index.html` : decodeURIComponent(url.pathname);
     const file = resolve(root, `.${pathname}`);
     if (!file.startsWith(`${root}${sep}`)) {
       response.writeHead(403).end("Forbidden");
@@ -25,4 +32,4 @@ createServer(async (request, response) => {
     console.error(error);
     response.writeHead(500).end("Unable to serve file");
   }
-}).listen(8080, "127.0.0.1", () => console.log("Site available at http://127.0.0.1:8080/"));
+}).listen(port, "127.0.0.1", () => console.log(`Site available at http://127.0.0.1:${port}/`));
