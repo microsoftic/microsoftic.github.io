@@ -1,11 +1,11 @@
-import { pages } from "./site.js";
-
-export function pagePath(pathname: string): string | undefined {
-  const name = pathname === "/" ? "index.html" : pathname.replace(/^\//, "");
-  return pages.find(page => page.path === name)?.path;
-}
+import { pagePath } from "./site.js";
+export { pagePath } from "./site.js";
 
 export function initializeNavigation(applyPage: (document: Document, url: URL) => void, notify: (message: string) => void): void {
+  const canonical = pagePath(location.pathname);
+  if (canonical && location.pathname !== canonical) {
+    history.replaceState(history.state, "", `${canonical}${location.search}${location.hash}`);
+  }
   let request: AbortController | undefined;
   let currentSearch = location.search;
   let scrollTimer = 0;
@@ -76,7 +76,9 @@ export function initializeNavigation(applyPage: (document: Document, url: URL) =
     const anchor = event.target.closest("a");
     if (!(anchor instanceof HTMLAnchorElement) || anchor.target || anchor.hasAttribute("download")) return;
     const url = new URL(anchor.href);
-    if (url.origin !== location.origin || !pagePath(url.pathname)) return;
+    const path = pagePath(url.pathname);
+    if (url.origin !== location.origin || !path) return;
+    url.pathname = path;
     event.preventDefault();
     rememberScroll();
     const guide = document.getElementById("guide");

@@ -71,7 +71,7 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
     ctx?.clearRect(0, 0, width, height);
     const centerX = width * .5, centerY = height * .48;
     const size = Math.min(width * .32, height * .31) * zoom;
-    const viewYaw = cameraYaw + yaw + Math.sin(orbit) * .1 + Math.sin(progress * Math.PI * 2) * .06;
+    const viewYaw = cameraYaw + yaw + orbit + Math.sin(progress * Math.PI * 2) * .06;
     const viewPitch = cameraPitch + pitch + Math.sin(orbit * .7) * .04;
     const projected = points.map(point => projectPoint(point, viewYaw, viewPitch, size));
     if (ctx) {
@@ -124,7 +124,7 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
     frame = 0;
     const delta = lastTime ? Math.min(time - lastTime, 50) : 0;
     lastTime = time;
-    if (!dragging) orbit += delta * .0003 * speed;
+    if (!dragging) orbit += delta * .0001 * speed;
     cameraYaw = approachAngle(cameraYaw, targetYaw, .09);
     cameraPitch += (targetPitch - cameraPitch) * .09;
     progress += (targetProgress - progress) * .09;
@@ -172,7 +172,7 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
         icon.setAttribute("aria-hidden", "true");
         const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
         const name = node.href.endsWith("#directory") ? "desktop" : node.href.endsWith("#connections") ? "code" : "grid";
-        use.setAttribute("href", `icons/fluent.svg#${name}`);
+        use.setAttribute("href", `/icons/fluent.svg#${name}`);
         icon.append(use);
         anchor.append(icon);
       }
@@ -198,8 +198,8 @@ export function initializeScene(initialNodes: MapNode[], notify: (message: strin
     const point = points[nodes.findIndex(node => node.href === activeHref)];
     if (!point) return;
     const target = focusForPoint(point);
-    cameraYaw += yaw; cameraPitch += pitch;
-    yaw = 0; pitch = 0;
+    cameraYaw += yaw + orbit; cameraPitch += pitch + Math.sin(orbit * .7) * .04;
+    yaw = 0; pitch = 0; orbit = 0;
     targetYaw = target.yaw; targetPitch = target.pitch;
     if (!canAnimate()) { cameraYaw = targetYaw; cameraPitch = targetPitch; }
   }

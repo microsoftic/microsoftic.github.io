@@ -1,5 +1,5 @@
 import { filterProjects } from "./catalog.js";
-import { isTheme, type Theme, type Mode } from "./preferences.js";
+import { isTheme, themes, type Theme, type Mode } from "./preferences.js";
 import type { Project } from "./discovery.js";
 
 interface GuideActions {
@@ -24,7 +24,7 @@ export function parseCommand(input: string): Command {
   if (text === "human" || text === "human mode") return { kind: "mode", mode: "human" };
   const query = input.trim().replace(/^(find|search)\s+/i, "");
   if (/^(find|search)\s+\S/i.test(input.trim())) return { kind: "find", query };
-  const pages: Record<string, string> = { projects: "projects.html", lab: "lab.html", connections: "lab.html", vision: "about.html#vision", about: "about.html", home: "index.html" };
+  const pages: Record<string, string> = { projects: "/projects/", lab: "/connections/", connections: "/connections/", vision: "/about/#vision", about: "/about/", home: "/" };
   if (Object.hasOwn(pages, text)) return { kind: "page", path: pages[text] };
   return { kind: "help" };
 }
@@ -95,7 +95,7 @@ export function initializeGuide(actions: GuideActions): void {
       link.textContent = `Open ${text.trim().toLowerCase()} ↗`;
       reply.append(link);
     } else {
-      message("These are local shortcuts, not an AI model. Try:\n• find wsl\n• theme midnight / porcelain / aurora\n• agent mode / human mode\n• projects / connections / vision / about / home");
+      message(`These are local shortcuts, not an AI model. Try:\n• find wsl\n• theme ${themes.join(" / ")}\n• agent mode / human mode\n• projects / connections / vision / about / home`);
     }
   }
   form.addEventListener("submit", event => { event.preventDefault(); run(commandInput.value); });

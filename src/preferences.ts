@@ -1,5 +1,15 @@
-export const themes = ["midnight", "porcelain", "aurora"] as const;
+export const themes = ["midnight", "porcelain", "aurora", "graphite", "glacier", "rose", "amethyst", "sunrise"] as const;
 export type Theme = typeof themes[number];
+export const themeDetails: Record<Theme, { name: string; description: string }> = {
+  midnight: { name: "Midnight", description: "Deep blue. Clear focus." },
+  porcelain: { name: "Porcelain", description: "Soft light. Open space." },
+  aurora: { name: "Aurora", description: "Cyan light. Violet depth." },
+  graphite: { name: "Graphite", description: "Quiet contrast. Pure clarity." },
+  glacier: { name: "Glacier", description: "Ice blue. Fresh perspective." },
+  rose: { name: "Rose", description: "A softer kind of energy." },
+  amethyst: { name: "Amethyst", description: "Violet after dark." },
+  sunrise: { name: "Sunrise", description: "Warm light. New possibilities." }
+};
 export type Mode = "human" | "agent";
 
 export function isTheme(value: string | null): value is Theme {

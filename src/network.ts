@@ -1,4 +1,5 @@
 import type { Project } from "./discovery.js";
+import { pages } from "./site.js";
 
 export interface MapNode {
   id: string;
@@ -11,7 +12,8 @@ export function isSectionNode(value: unknown): value is MapNode {
   if (!value || typeof value !== "object") return false;
   const node = value as Record<string, unknown>;
   return typeof node.id === "string" && typeof node.label === "string" &&
-    typeof node.href === "string" && /^(index|projects|lab|about)\.html#[\w-]+$/.test(node.href) &&
+    typeof node.href === "string" && /^\/(?:[\w-]+\/)?#[\w-]+$/.test(node.href) &&
+    pages.some(page => typeof node.href === "string" && node.href.startsWith(`${page.path}#`)) &&
     node.kind === "section";
 }
 

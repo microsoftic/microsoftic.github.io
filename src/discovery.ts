@@ -87,7 +87,7 @@ export async function loadCatalog(fetcher: typeof fetch = fetch): Promise<Catalo
   } catch (error) {
     const warning = error instanceof Error ? error.message : "The live GitHub API is unavailable.";
     try {
-      const response = await fetcher("api/projects.json", { cache: "no-cache", signal: AbortSignal.timeout(8_000) });
+      const response = await fetcher("/api/projects.json", { cache: "no-cache", signal: AbortSignal.timeout(8_000) });
       if (!response.ok) throw new Error(`Snapshot request failed (${response.status}).`);
       const snapshot: unknown = await response.json();
       if (!snapshot || typeof snapshot !== "object") throw new Error("Project snapshot is invalid.");

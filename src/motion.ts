@@ -8,6 +8,11 @@ export function sectionTravel(top: number, viewport: number): number {
   return Math.max(-1, Math.min(1, (top - viewport * .25) / Math.max(1, viewport * .75)));
 }
 
+export function sectionPose(travel: number): { shift: number; depth: number; tilt: number; opacity: number } {
+  const position = Math.max(-1, Math.min(1, travel));
+  return { shift: position * 72, depth: -320 * position * position, tilt: position * 7, opacity: 1 - Math.abs(position) * .15 };
+}
+
 export function initializeMotion(preferences: Preferences): void {
   const root = document.documentElement;
   const control = document.getElementById("motion-toggle");
@@ -16,6 +21,24 @@ export function initializeMotion(preferences: Preferences): void {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let userPaused = preferences.read("motion") === "paused";
   let pending = 0;
+
+  function prepareSections(): void {
+    for (const section of document.querySelectorAll<HTMLElement>("#human-view [data-map-label]")) {
+      let layer: HTMLDivElement | undefined;
+      for (const child of Array.from(section.children)) {
+        if (child.matches(".depth-layer, [data-map-label]") || child.querySelector("[data-map-label]")) {
+          layer = undefined;
+          continue;
+        }
+        if (!layer) {
+          layer = document.createElement("div");
+          layer.className = "depth-layer";
+          section.insertBefore(layer, child);
+        }
+        layer.append(child);
+      }
+    }
+  }
 
   function update(): void {
     pending = 0;
@@ -27,8 +50,11 @@ export function initializeMotion(preferences: Preferences): void {
     for (const section of sections) {
       const bounds = section.getBoundingClientRect();
       const travel = enabled ? sectionTravel(bounds.top, innerHeight) : 0;
-      section.style.setProperty("--section-shift", `${(travel * 64).toFixed(2)}px`);
-      section.style.setProperty("--section-opacity", String(1 - Math.abs(travel) * .32));
+      const pose = sectionPose(travel);
+      section.style.setProperty("--section-shift", `${pose.shift.toFixed(2)}px`);
+      section.style.setProperty("--section-depth", `${pose.depth.toFixed(2)}px`);
+      section.style.setProperty("--section-tilt", `${pose.tilt.toFixed(2)}deg`);
+      section.style.setProperty("--section-opacity", String(pose.opacity));
       section.dataset.inView = String(bounds.top < innerHeight * .85 && bounds.bottom > innerHeight * .15);
     }
     const active = sections.filter(section => section.getBoundingClientRect().top <= innerHeight * .45).at(-1) ?? sections[0];
@@ -67,8 +93,8 @@ export function initializeMotion(preferences: Preferences): void {
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule, { passive: true });
   document.addEventListener("mode-change", schedule);
-  document.addEventListener("page-change", schedule);
+  document.addEventListener("page-change", () => { prepareSections(); schedule(); });
   const main = document.getElementById("main");
   if (main) new ResizeObserver(schedule).observe(main);
-  apply();
+  prepareSections(); apply();
 }
